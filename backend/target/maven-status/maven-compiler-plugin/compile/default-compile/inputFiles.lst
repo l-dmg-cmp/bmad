@@ -51,6 +51,7 @@ C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\servi
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\RoleLevel.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\User.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\ConversationController.java
+C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\config\OpenApiConfig.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\repository\SpecialtyRepository.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\CreateDeveloperDTO.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\BusinessService.java
