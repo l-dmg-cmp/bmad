@@ -66,7 +66,13 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             logger.info("Token validation check - Is valid: " + isTokenValid);
 
             // if token is valid and not blacklisted configure Spring Security to manually set authentication
-            if (isTokenValid && !isBlacklisted) {
+            if (isBlacklisted) {
+                logger.warn("JWT Token validation failed: Token is blacklisted");
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token is blacklisted");
+                return;
+            }
+
+            if (isTokenValid) {
                 logger.info("JWT Token is valid and not blacklisted. Setting authentication context.");
                 UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());
@@ -75,11 +81,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
                 logger.info("Authentication context set for user: " + username);
             } else {
-                if (isBlacklisted) {
-                    logger.warn("JWT Token validation failed: Token is blacklisted");
-                } else {
-                    logger.warn("JWT Token validation failed: Token is invalid");
-                }
+                logger.warn("JWT Token validation failed: Token is invalid");
             }
         }
         chain.doFilter(request, response);
