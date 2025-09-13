@@ -8,8 +8,14 @@ import com.example.talentmarketplace.entity.User;
 import com.example.talentmarketplace.exception.ResourceNotFoundException;
 import com.example.talentmarketplace.repository.BusinessRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.example.talentmarketplace.specification.BusinessSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.stream.Collectors;
 
 @Service
 public class BusinessService {
@@ -79,6 +85,13 @@ public class BusinessService {
 
     public BusinessDTO convertToDTO(Business business) {
         return mapToDTO(business);
+    }
+
+    public Page<BusinessDTO> searchBusinesses(String name, String industry, Pageable pageable) {
+        Specification<Business> spec = Specification.where(BusinessSpecification.nameContains(name))
+                .and(BusinessSpecification.industryContains(industry));
+
+        return businessRepository.findAll(spec, pageable).map(this::convertToDTO);
     }
 
     public BusinessDTO mapToDTO(Business business) {
