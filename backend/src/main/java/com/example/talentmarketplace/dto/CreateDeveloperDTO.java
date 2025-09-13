@@ -12,6 +12,9 @@ public class CreateDeveloperDTO {
     @NotBlank(message = "Name cannot be blank")
     private String name;
 
+    @NotBlank(message = "Hero cannot be blank")
+    private String hero;
+
     private String bio;
 
     private String location;

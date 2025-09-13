@@ -166,6 +166,7 @@ CREATE_DEV_RESPONSE=$(curl -s -w "\n%{http_code}" \
     -H "Authorization: Bearer $DEV_JWT_TOKEN" \
     -d '{
         "name": "Alice Developer",
+        "hero": "A messaging hero",
         "bio": "Full stack developer",
         "location": "San Francisco"
     }' \

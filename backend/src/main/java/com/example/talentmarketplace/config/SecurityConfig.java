@@ -55,6 +55,7 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui.html").permitAll()
                 .requestMatchers("/swagger-resources/**").permitAll()
                 .requestMatchers("/webjars/**").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/developers/**").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/developers").authenticated()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/businesses").authenticated()

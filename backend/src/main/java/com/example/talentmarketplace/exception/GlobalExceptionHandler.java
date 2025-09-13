@@ -1,5 +1,7 @@
 package com.example.talentmarketplace.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -20,6 +22,8 @@ import java.util.stream.Collectors;
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Object> handleResourceNotFoundException(
             ResourceNotFoundException ex, WebRequest request) {
@@ -27,6 +31,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", LocalDateTime.now());
         body.put("message", ex.getMessage());
+
+        logger.error("Resource not found: {}", ex.getMessage());
 
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
@@ -48,6 +54,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         body.put("errors", errors);
 
+        logger.error("Validation error: {}", errors);
+
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
@@ -64,10 +72,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("details", ex.getMessage());
         body.put("path", request.getDescription(false).replace("uri=", ""));
 
-        System.out.println("HttpMessageNotReadableException occurred:");
-        System.out.println("Request: " + request.getDescription(true));
-        System.out.println("Exception: " + ex.getMessage());
-        System.out.println("Root cause: " + (ex.getCause() != null ? ex.getCause().getMessage() : "None"));
+        logger.error("HttpMessageNotReadableException occurred: {}", ex.getMessage(), ex);
+        logger.error("Request: {}", request.getDescription(true));
+        logger.error("Root cause: {}", (ex.getCause() != null ? ex.getCause().getMessage() : "None"));
 
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }

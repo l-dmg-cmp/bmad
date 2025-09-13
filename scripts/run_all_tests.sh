@@ -129,6 +129,7 @@ declare -a TEST_SUITES=(
     "Developer Management:$SCRIPT_DIR/test_developers.sh"
     "Business Management:$SCRIPT_DIR/test_businesses.sh"
     "Notification Tokens:$SCRIPT_DIR/test_notifications.sh"
+    "Admin Functionalities:$SCRIPT_DIR/test_admin.sh"
 )
 
 # Run each test suite

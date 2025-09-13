@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import com.example.talentmarketplace.entity.UserType;
+
 public class RegisterRequest {
     
     @NotBlank(message = "Email is required")
@@ -18,6 +20,8 @@ public class RegisterRequest {
     private String passwordConfirmation;
     
     private String referralCode;
+
+    private UserType userType;
     
     public RegisterRequest() {}
     
@@ -57,5 +61,13 @@ public class RegisterRequest {
     
     public void setReferralCode(String referralCode) {
         this.referralCode = referralCode;
+    }
+
+    public UserType getUserType() {
+        return userType;
+    }
+
+    public void setUserType(UserType userType) {
+        this.userType = userType;
     }
 }

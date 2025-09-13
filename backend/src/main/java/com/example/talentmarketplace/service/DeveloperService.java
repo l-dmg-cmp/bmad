@@ -12,9 +12,12 @@ import com.example.talentmarketplace.entity.*;
 import com.example.talentmarketplace.repository.RoleLevelRepository;
 import com.example.talentmarketplace.repository.RoleTypeRepository;
 import com.example.talentmarketplace.repository.SpecialtyRepository;
+import com.example.talentmarketplace.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.example.talentmarketplace.specification.DeveloperSpecification;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,15 +31,15 @@ import java.util.stream.Collectors;
 public class DeveloperService {
 
     private final DeveloperRepository developerRepository;
-    private final UserService userService;
+    private final UserRepository userRepository;
     private final SpecialtyRepository specialtyRepository;
     private final RoleLevelRepository roleLevelRepository;
     private final RoleTypeRepository roleTypeRepository;
 
     @Autowired
-    public DeveloperService(DeveloperRepository developerRepository, UserService userService, SpecialtyRepository specialtyRepository, RoleLevelRepository roleLevelRepository, RoleTypeRepository roleTypeRepository) {
+    public DeveloperService(DeveloperRepository developerRepository, UserRepository userRepository, SpecialtyRepository specialtyRepository, RoleLevelRepository roleLevelRepository, RoleTypeRepository roleTypeRepository) {
         this.developerRepository = developerRepository;
-        this.userService = userService;
+        this.userRepository = userRepository;
         this.specialtyRepository = specialtyRepository;
         this.roleLevelRepository = roleLevelRepository;
         this.roleTypeRepository = roleTypeRepository;
@@ -70,14 +73,22 @@ public class DeveloperService {
 
     @Transactional
     public DeveloperDTO createDeveloper(CreateDeveloperDTO createDeveloperDTO) {
-        User currentUser = userService.getCurrentUser();
-        if (currentUser == null) {
-            throw new IllegalStateException("No authenticated user found");
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        String username;
+
+        if (principal instanceof UserDetails) {
+            username = ((UserDetails) principal).getUsername();
+        } else {
+            username = principal.toString();
         }
+
+        User currentUser = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalStateException("User not found with email: " + username));
 
         Developer developer = new Developer();
         developer.setUser(currentUser);
         developer.setName(createDeveloperDTO.getName());
+        developer.setHero(createDeveloperDTO.getHero());
         developer.setBio(createDeveloperDTO.getBio());
         developer.setLocation(createDeveloperDTO.getLocation());
         developer.setProfilePicture(createDeveloperDTO.getProfilePicture());
@@ -104,10 +115,12 @@ public class DeveloperService {
         // Create RoleLevel and RoleType
         RoleLevel roleLevel = new RoleLevel();
         roleLevel.setDeveloper(savedDeveloper);
+        roleLevel.setJunior(true);
         roleLevelRepository.save(roleLevel);
 
         RoleType roleType = new RoleType();
         roleType.setDeveloper(savedDeveloper);
+        roleType.setPartTimeContract(true);
         roleTypeRepository.save(roleType);
 
         return convertToDTO(savedDeveloper);
@@ -154,6 +167,10 @@ public class DeveloperService {
     }
 
     public DeveloperDTO convertToDTO(Developer developer) {
+        return mapToDTO(developer);
+    }
+
+    public DeveloperDTO mapToDTO(Developer developer) {
         DeveloperDTO developerDTO = new DeveloperDTO();
         developerDTO.setId(developer.getId());
         developerDTO.setName(developer.getName());
@@ -179,8 +196,8 @@ public class DeveloperService {
     private List<String> getMissingFields(Developer developer) {
         List<String> missingFields = new ArrayList<>();
 
-        if (developer.getHero() == null || developer.getHero().isEmpty()) {
-            missingFields.add("hero");
+        if (developer.getName() == null || developer.getName().isEmpty()) {
+            missingFields.add("name");
         }
         if (developer.getBio() == null || developer.getBio().isEmpty()) {
             missingFields.add("bio");

@@ -91,6 +91,14 @@ public class AuthService {
         user.setAdmin(false);
         user.setSuspended(false);
         
+        // Set user type
+        if (registerRequest.getUserType() != null) {
+            user.setUserType(registerRequest.getUserType());
+            if (registerRequest.getUserType() == com.example.talentmarketplace.entity.UserType.ADMIN) {
+                user.setAdmin(true);
+            }
+        }
+
         // Generate referral code if not provided
         if (registerRequest.getReferralCode() != null && !registerRequest.getReferralCode().trim().isEmpty()) {
             user.setReferralCode(registerRequest.getReferralCode());

@@ -92,6 +92,10 @@ public class ConversationService {
     }
 
     private ConversationDTO convertToDTO(Conversation conversation) {
+        return mapToDTO(conversation);
+    }
+
+    public ConversationDTO mapToDTO(Conversation conversation) {
         ConversationDTO conversationDTO = new ConversationDTO();
         conversationDTO.setId(conversation.getId());
         conversationDTO.setDeveloper(developerService.convertToDTO(conversation.getDeveloper()));

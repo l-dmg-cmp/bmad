@@ -78,6 +78,10 @@ public class BusinessService {
     }
 
     public BusinessDTO convertToDTO(Business business) {
+        return mapToDTO(business);
+    }
+
+    public BusinessDTO mapToDTO(Business business) {
         BusinessDTO businessDTO = new BusinessDTO();
         businessDTO.setId(business.getId());
         businessDTO.setName(business.getName());

@@ -167,6 +167,7 @@ CREATE_DEV_RESPONSE=$(curl -s -w "\n%{http_code}" \
     -H "Authorization: Bearer $JWT_TOKEN" \
     -d '{
         "name": "John Doe",
+        "hero": "A passionate software developer.",
         "bio": "A passionate software developer.",
         "location": "San Francisco",
         "profilePicture": "http://example.com/pic.jpg",

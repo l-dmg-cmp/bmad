@@ -26,6 +26,9 @@ public class User {
 
     private String referralCode;
 
+    @Enumerated(EnumType.STRING)
+    private UserType userType;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Developer developer;
 
@@ -115,5 +118,13 @@ public class User {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public UserType getUserType() {
+        return userType;
+    }
+
+    public void setUserType(UserType userType) {
+        this.userType = userType;
     }
 }
