@@ -165,6 +165,13 @@ public class DeveloperService {
         Developer updatedDeveloper = developerRepository.save(developer);
         return convertToDTO(updatedDeveloper);
     }
+@Transactional
+    public void invisiblizeDeveloperProfile(Long id) {
+        Developer developer = developerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Developer not found with id: " + id));
+        developer.setSearchStatus(SearchStatus.INVISIBLE);
+        developerRepository.save(developer);
+    }
 
     public DeveloperDTO convertToDTO(Developer developer) {
         return mapToDTO(developer);

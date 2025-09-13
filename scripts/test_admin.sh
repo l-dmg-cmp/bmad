@@ -217,7 +217,7 @@ test_admin_endpoints() {
     # Verify developer is now invisible
     log_info "Verifying developer is invisible..."
     GET_DEV_RESPONSE=$(curl -s -w "\n%{http_code}" -X GET "$BASE_URL/api/developers/$DEVELOPER_ID")
-    assert_json_contains "$GET_DEV_RESPONSE" "searchStatus" "NOT_INTERESTED" "Developer search status is NOT_INTERESTED"
+    assert_json_contains "$GET_DEV_RESPONSE" "searchStatus" "INVISIBLE" "Developer search status is INVISIBLE"
 
     # Test: Get Referrals
     log_info "Getting all referrals..."

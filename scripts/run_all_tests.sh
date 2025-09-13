@@ -128,8 +128,11 @@ declare -a TEST_SUITES=(
     "Authentication:$SCRIPT_DIR/test_auth.sh"
     "Developer Management:$SCRIPT_DIR/test_developers.sh"
     "Business Management:$SCRIPT_DIR/test_businesses.sh"
+    "Business Search:$SCRIPT_DIR/test_business_search.sh"
     "Notification Tokens:$SCRIPT_DIR/test_notifications.sh"
+    "Notification Settings:$SCRIPT_DIR/test_notification_settings.sh"
     "Admin Functionalities:$SCRIPT_DIR/test_admin.sh"
+    "Advanced Admin Functionalities:$SCRIPT_DIR/test_admin_advanced.sh"
 )
 
 # Run each test suite

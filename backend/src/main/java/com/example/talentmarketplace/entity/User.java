@@ -5,6 +5,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -126,5 +128,17 @@ public class User {
 
     public void setUserType(UserType userType) {
         this.userType = userType;
+    }
+
+    public String getUsername() {
+        return this.email;
+    }
+
+    public List<String> getRoles() {
+        if (this.admin) {
+            return Collections.singletonList("ROLE_ADMIN");
+        } else {
+            return Collections.singletonList("ROLE_USER");
+        }
     }
 }

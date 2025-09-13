@@ -6,6 +6,8 @@ import com.example.talentmarketplace.dto.UpdateBusinessDTO;
 import com.example.talentmarketplace.service.BusinessService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,4 +39,5 @@ public class BusinessController {
     public ResponseEntity<BusinessDTO> updateBusiness(@PathVariable Long id, @RequestBody UpdateBusinessDTO updateBusinessDTO) {
         return ResponseEntity.ok(businessService.updateBusiness(id, updateBusinessDTO));
     }
+
 }
