@@ -73,9 +73,9 @@ sequenceDiagram
     participant BusinessService
     participant Database
 
-    User->>API: GET /api/v1/businesses?query=...
-    API->>BusinessService: searchBusinesses(query)
-    BusinessService->>Database: Find Businesses matching query
+    User->>API: GET /api/v1/businesses?company_size=...&industry=...&location=...
+    API->>BusinessService: searchBusinesses(company_size, industry, location)
+    BusinessService->>Database: Find Businesses matching criteria
     Database-->>BusinessService: List of businesses
     BusinessService-->>API: List of businesses
     API-->>User: 200 OK (list of businesses)
@@ -138,4 +138,19 @@ sequenceDiagram
     Database-->>NotificationService: List of notifications
     NotificationService-->>API: List of notifications
     API-->>User: 200 OK (list of notifications)
+```
+## 8. Receive Notification
+
+A developer receives a notification about a new message or opportunity.
+
+```mermaid
+sequenceDiagram
+    participant System
+    participant NotificationService
+    participant WebSocket
+    participant User
+
+    System->>NotificationService: Trigger notification (e.g., new message)
+    NotificationService->>WebSocket: Push notification to user
+    WebSocket->>User: Display notification
 ```

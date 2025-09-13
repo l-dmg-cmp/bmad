@@ -73,3 +73,102 @@ sequenceDiagram
     AdminService-->>API: Impersonation successful
     API-->>Admin: 200 OK (redirect to user's view)
 ```
+## 5. View Admin Dashboard
+
+Admins can view a dashboard with key metrics and system information.
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant API
+    participant AdminService
+    participant Database
+
+    Admin->>API: GET /api/v1/admin/dashboard
+    API->>AdminService: getDashboardData()
+    AdminService->>Database: Get user stats
+    AdminService->>Database: Get conversation stats
+    AdminService->>Database: Get system health
+    Database-->>AdminService: Dashboard data
+    AdminService-->>API: Dashboard data
+    API-->>Admin: 200 OK (dashboard data)
+```
+## 6. Suspend/Ban User
+
+Admins can suspend or ban a user for violating community guidelines.
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant API
+    participant AdminService
+    participant Database
+
+    Admin->>API: POST /api/v1/admin/users/{id}/suspend
+    API->>AdminService: suspendUser(id)
+    AdminService->>Database: Update user status to 'suspended'
+    Database-->>AdminService: User suspended
+    AdminService-->>API: User suspended
+    API-->>Admin: 200 OK (user suspended)
+```
+## 7. Verify Profile
+
+Admins can verify user profiles to increase trust on the platform.
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant API
+    participant AdminService
+    participant Database
+
+    Admin->>API: POST /api/v1/admin/users/{id}/verify
+    API->>AdminService: verifyUser(id)
+    AdminService->>Database: Update user status to 'verified'
+    Database-->>AdminService: User verified
+    AdminService-->>API: User verified
+    API-->>Admin: 200 OK (user verified)
+```
+## 8. System Settings Management
+
+Admins can manage system-wide settings.
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant API
+    participant AdminService
+    participant Database
+
+    Admin->>API: PUT /api/v1/admin/settings (updated settings)
+    API->>AdminService: updateSettings(settings)
+    AdminService->>Database: Save settings
+    Database-->>AdminService: Settings saved
+    AdminService-->>API: Settings saved
+    API-->>Admin: 200 OK (settings updated)
+```
+## 9. Content Moderation
+
+Admins can review and moderate user-generated content, such as messages and profile information.
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant API
+    participant AdminService
+    participant Database
+
+    Admin->>API: GET /api/v1/admin/content_reports
+    API->>AdminService: getContentReports()
+    AdminService->>Database: Find content reports
+    Database-->>AdminService: List of reports
+    AdminService-->>API: List of reports
+    API-->>Admin: 200 OK (list of reports)
+
+    Admin->>API: POST /api/v1/admin/content_reports/{id}/moderate (action)
+    API->>AdminService: moderateContent(id, action)
+    AdminService->>Database: Update content status
+    Database-->>AdminService: Content moderated
+    AdminService-->>API: Content moderated
+    API-->>Admin: 200 OK (content moderated)
+```

@@ -73,9 +73,9 @@ sequenceDiagram
     participant DeveloperService
     participant Database
 
-    User->>API: GET /api/v1/developers?query=...
-    API->>DeveloperService: searchDevelopers(query)
-    DeveloperService->>Database: Find Developers matching query
+    User->>API: GET /api/v1/developers?specialty=...&availability=...&experience=...
+    API->>DeveloperService: searchDevelopers(specialty, availability, experience)
+    DeveloperService->>Database: Find Developers matching criteria
     Database-->>DeveloperService: List of developers
     DeveloperService-->>API: List of developers
     API-->>User: 200 OK (list of developers)
@@ -138,4 +138,19 @@ sequenceDiagram
     Database-->>NotificationService: List of notifications
     NotificationService-->>API: List of notifications
     API-->>User: 200 OK (list of notifications)
+```
+## 8. Receive Notification
+
+A business receives a notification about a new message or applicant.
+
+```mermaid
+sequenceDiagram
+    participant System
+    participant NotificationService
+    participant WebSocket
+    participant User
+
+    System->>NotificationService: Trigger notification (e.g., new message)
+    NotificationService->>WebSocket: Push notification to user
+    WebSocket->>User: Display notification
 ```

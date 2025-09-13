@@ -117,3 +117,9 @@ Creates or finds a push notification token for the current user. This is used to
 ### Developers
 
 For endpoints related to creating, updating, and managing developer profiles, please see the [Developer API Endpoints](docs/07-api-developers-endpoints.md) documentation.
+
+---
+
+### Business, Notification, and Admin Endpoints
+
+For all new endpoints related to business search, notifications, and admin capabilities, please see the [New API Endpoints](docs/10-new-api-endpoints.md) documentation.
