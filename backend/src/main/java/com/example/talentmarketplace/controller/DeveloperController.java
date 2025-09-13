@@ -24,8 +24,22 @@ public class DeveloperController {
     }
 
     @GetMapping
-    public List<DeveloperDTO> getAllDevelopers() {
-        return developerService.getAllDevelopers();
+    public List<DeveloperDTO> getAllDevelopers(
+            @RequestParam(required = false) List<String> roleLevels,
+            @RequestParam(required = false) List<String> roleTypes,
+            @RequestParam(required = false) List<String> specialties,
+            @RequestParam(required = false) String location
+    ) {
+        if (roleLevels != null || roleTypes != null || specialties != null || location != null) {
+            return developerService.getDevelopersByCriteria(roleLevels, roleTypes, specialties, location);
+        } else {
+            return developerService.getAllDevelopers();
+        }
+    }
+
+    @GetMapping("/search")
+    public List<DeveloperDTO> searchDevelopers(@RequestParam("query") String query) {
+        return developerService.searchDevelopers(query);
     }
 
     @GetMapping("/{id}")

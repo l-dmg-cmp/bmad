@@ -36,6 +36,8 @@ public class BusinessService {
         business.setBio(createBusinessDTO.getBio());
         business.setLocation(createBusinessDTO.getLocation());
         business.setProfilePicture(createBusinessDTO.getProfilePicture());
+        business.setNotifications(createBusinessDTO.isNotifications());
+        business.setInvisible(createBusinessDTO.isInvisible());
 
         Business savedBusiness = businessRepository.save(business);
         return convertToDTO(savedBusiness);
@@ -58,6 +60,12 @@ public class BusinessService {
         if (updateBusinessDTO.getProfilePicture() != null) {
             business.setProfilePicture(updateBusinessDTO.getProfilePicture());
         }
+        if (updateBusinessDTO.getNotifications() != null) {
+            business.setNotifications(updateBusinessDTO.getNotifications());
+        }
+        if (updateBusinessDTO.getInvisible() != null) {
+            business.setInvisible(updateBusinessDTO.getInvisible());
+        }
 
         Business updatedBusiness = businessRepository.save(business);
         return convertToDTO(updatedBusiness);
@@ -70,6 +78,8 @@ public class BusinessService {
         businessDTO.setBio(business.getBio());
         businessDTO.setLocation(business.getLocation());
         businessDTO.setProfilePicture(business.getProfilePicture());
+        businessDTO.setNotifications(business.isNotifications());
+        businessDTO.setInvisible(business.isInvisible());
         return businessDTO;
     }
 }

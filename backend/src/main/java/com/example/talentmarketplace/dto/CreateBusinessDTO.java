@@ -15,4 +15,8 @@ public class CreateBusinessDTO {
     private String location;
 
     private String profilePicture;
+
+    private boolean notifications;
+
+    private boolean invisible;
 }

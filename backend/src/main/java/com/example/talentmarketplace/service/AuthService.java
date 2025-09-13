@@ -33,6 +33,9 @@ public class AuthService {
     @Autowired
     private JwtTokenUtil jwtTokenUtil;
 
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+
     public LoginResponse login(LoginRequest loginRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -111,6 +114,22 @@ public class AuthService {
                 savedUser.isAdmin(),
                 savedUser.isSuspended()
         );
+    }
+
+    public void logout(String token) {
+        // Remove "Bearer " prefix if present
+        if (token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        }
+        
+        // Get token expiry date from JWT
+        java.time.LocalDateTime expiryDate = jwtTokenUtil.getExpirationDateFromToken(token)
+                .toInstant()
+                .atZone(java.time.ZoneId.systemDefault())
+                .toLocalDateTime();
+        
+        // Add token to blacklist
+        tokenBlacklistService.blacklistToken(token, expiryDate);
     }
 
     private String generateReferralCode() {

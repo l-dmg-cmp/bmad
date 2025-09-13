@@ -4,6 +4,7 @@ import com.example.talentmarketplace.entity.SearchStatus;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.Set;
 
 @Getter
@@ -18,4 +19,5 @@ public class DeveloperDTO {
     private String roleLevel;
     private String roleType;
     private Set<String> specialties;
+    private List<String> missingFields;
 }

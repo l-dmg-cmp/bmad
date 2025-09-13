@@ -4,14 +4,24 @@ import com.example.talentmarketplace.dto.CreateDeveloperDTO;
 import com.example.talentmarketplace.dto.DeveloperDTO;
 import com.example.talentmarketplace.dto.UpdateDeveloperDTO;
 import com.example.talentmarketplace.entity.Developer;
+import com.example.talentmarketplace.entity.SearchStatus;
 import com.example.talentmarketplace.entity.User;
 import com.example.talentmarketplace.exception.ResourceNotFoundException;
 import com.example.talentmarketplace.repository.DeveloperRepository;
+import com.example.talentmarketplace.entity.*;
+import com.example.talentmarketplace.repository.RoleLevelRepository;
+import com.example.talentmarketplace.repository.RoleTypeRepository;
+import com.example.talentmarketplace.repository.SpecialtyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.example.talentmarketplace.specification.DeveloperSpecification;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,15 +29,35 @@ public class DeveloperService {
 
     private final DeveloperRepository developerRepository;
     private final UserService userService;
+    private final SpecialtyRepository specialtyRepository;
+    private final RoleLevelRepository roleLevelRepository;
+    private final RoleTypeRepository roleTypeRepository;
 
     @Autowired
-    public DeveloperService(DeveloperRepository developerRepository, UserService userService) {
+    public DeveloperService(DeveloperRepository developerRepository, UserService userService, SpecialtyRepository specialtyRepository, RoleLevelRepository roleLevelRepository, RoleTypeRepository roleTypeRepository) {
         this.developerRepository = developerRepository;
         this.userService = userService;
+        this.specialtyRepository = specialtyRepository;
+        this.roleLevelRepository = roleLevelRepository;
+        this.roleTypeRepository = roleTypeRepository;
     }
 
     public List<DeveloperDTO> getAllDevelopers() {
-        return developerRepository.findAll().stream()
+        // Only return visible developers (exclude INVISIBLE status)
+        return developerRepository.findBySearchStatusNot(SearchStatus.INVISIBLE).stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<DeveloperDTO> getDevelopersByCriteria(List<String> roleLevels, List<String> roleTypes, List<String> specialties, String location) {
+        Specification<Developer> spec = DeveloperSpecification.getDevelopersByCriteria(roleLevels, roleTypes, specialties, location);
+        return developerRepository.findAll(spec).stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<DeveloperDTO> searchDevelopers(String query) {
+        return developerRepository.searchByHeroAndBio(query).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -51,10 +81,35 @@ public class DeveloperService {
         developer.setBio(createDeveloperDTO.getBio());
         developer.setLocation(createDeveloperDTO.getLocation());
         developer.setProfilePicture(createDeveloperDTO.getProfilePicture());
-        // Set default search status, for example
-        developer.setSearchStatus(com.example.talentmarketplace.entity.SearchStatus.NOT_INTERESTED);
-        
+        // Set default search status
+        developer.setSearchStatus(SearchStatus.NOT_INTERESTED);
+
+        // Handle Specialties
+        Set<Specialty> specialties = new HashSet<>();
+        if (createDeveloperDTO.getSpecialties() != null) {
+            for (String specialtyName : createDeveloperDTO.getSpecialties()) {
+                Specialty specialty = specialtyRepository.findByName(specialtyName)
+                        .orElseGet(() -> {
+                            Specialty newSpecialty = new Specialty();
+                            newSpecialty.setName(specialtyName);
+                            return specialtyRepository.save(newSpecialty);
+                        });
+                specialties.add(specialty);
+            }
+        }
+        developer.setSpecialties(specialties);
+
         Developer savedDeveloper = developerRepository.save(developer);
+
+        // Create RoleLevel and RoleType
+        RoleLevel roleLevel = new RoleLevel();
+        roleLevel.setDeveloper(savedDeveloper);
+        roleLevelRepository.save(roleLevel);
+
+        RoleType roleType = new RoleType();
+        roleType.setDeveloper(savedDeveloper);
+        roleTypeRepository.save(roleType);
+
         return convertToDTO(savedDeveloper);
     }
 
@@ -79,6 +134,21 @@ public class DeveloperService {
             developer.setSearchStatus(updateDeveloperDTO.getSearchStatus());
         }
 
+        // Handle Specialties
+        if (updateDeveloperDTO.getSpecialties() != null) {
+            Set<Specialty> specialties = new HashSet<>();
+            for (String specialtyName : updateDeveloperDTO.getSpecialties()) {
+                Specialty specialty = specialtyRepository.findByName(specialtyName)
+                        .orElseGet(() -> {
+                            Specialty newSpecialty = new Specialty();
+                            newSpecialty.setName(specialtyName);
+                            return specialtyRepository.save(newSpecialty);
+                        });
+                specialties.add(specialty);
+            }
+            developer.setSpecialties(specialties);
+        }
+
         Developer updatedDeveloper = developerRepository.save(developer);
         return convertToDTO(updatedDeveloper);
     }
@@ -91,6 +161,43 @@ public class DeveloperService {
         developerDTO.setLocation(developer.getLocation());
         developerDTO.setProfilePicture(developer.getProfilePicture());
         developerDTO.setSearchStatus(developer.getSearchStatus());
+        if (developer.getRoleLevel() != null) {
+            // Convert boolean fields to a single string representation
+        }
+        if (developer.getRoleType() != null) {
+            // Convert boolean fields to a single string representation
+        }
+        if (developer.getSpecialties() != null) {
+            developerDTO.setSpecialties(developer.getSpecialties().stream()
+                    .map(Specialty::getName)
+                    .collect(Collectors.toSet()));
+        }
+        developerDTO.setMissingFields(getMissingFields(developer));
         return developerDTO;
+    }
+
+    private List<String> getMissingFields(Developer developer) {
+        List<String> missingFields = new ArrayList<>();
+
+        if (developer.getHero() == null || developer.getHero().isEmpty()) {
+            missingFields.add("hero");
+        }
+        if (developer.getBio() == null || developer.getBio().isEmpty()) {
+            missingFields.add("bio");
+        }
+        if (developer.getLocation() == null || developer.getLocation().isEmpty()) {
+            missingFields.add("location");
+        }
+        if (developer.getSpecialties() == null || developer.getSpecialties().isEmpty()) {
+            missingFields.add("specialties");
+        }
+        if (developer.getRoleLevel() == null) {
+            missingFields.add("role_level");
+        }
+        if (developer.getRoleType() == null) {
+            missingFields.add("role_type");
+        }
+
+        return missingFields;
     }
 }

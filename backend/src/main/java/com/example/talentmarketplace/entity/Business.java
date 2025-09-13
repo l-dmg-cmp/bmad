@@ -34,6 +34,10 @@ public class Business {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    private boolean notifications;
+
+    private boolean invisible;
     public Long getId() {
         return id;
     }
@@ -96,5 +100,21 @@ public class Business {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isNotifications() {
+        return notifications;
+    }
+
+    public void setNotifications(boolean notifications) {
+        this.notifications = notifications;
+    }
+
+    public boolean isInvisible() {
+        return invisible;
+    }
+
+    public void setInvisible(boolean invisible) {
+        this.invisible = invisible;
     }
 }

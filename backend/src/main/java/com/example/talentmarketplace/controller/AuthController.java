@@ -27,4 +27,10 @@ public class AuthController {
         LoginResponse response = authService.register(registerRequest);
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String token) {
+        authService.logout(token);
+        return ResponseEntity.ok().build();
+    }
 }

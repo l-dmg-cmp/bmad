@@ -11,4 +11,6 @@ public class BusinessDTO {
     private String bio;
     private String location;
     private String profilePicture;
+    private boolean notifications;
+    private boolean invisible;
 }

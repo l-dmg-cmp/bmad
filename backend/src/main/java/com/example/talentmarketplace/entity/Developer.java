@@ -5,6 +5,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "developers")
@@ -33,11 +35,28 @@ public class Developer {
     @Enumerated(EnumType.STRING)
     private SearchStatus searchStatus;
 
+    @OneToOne(mappedBy = "developer", cascade = CascadeType.ALL)
+    private RoleLevel roleLevel;
+
+    @OneToOne(mappedBy = "developer", cascade = CascadeType.ALL)
+    private RoleType roleType;
+
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @JoinTable(
+        name = "specialty_tags",
+        joinColumns = @JoinColumn(name = "developer_id"),
+        inverseJoinColumns = @JoinColumn(name = "specialty_id")
+    )
+    private Set<Specialty> specialties;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @Transient
+    private List<String> missingFields;
     public Long getId() {
         return id;
     }
@@ -116,5 +135,37 @@ public class Developer {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public RoleLevel getRoleLevel() {
+        return roleLevel;
+    }
+
+    public void setRoleLevel(RoleLevel roleLevel) {
+        this.roleLevel = roleLevel;
+    }
+
+    public RoleType getRoleType() {
+        return roleType;
+    }
+
+    public void setRoleType(RoleType roleType) {
+        this.roleType = roleType;
+    }
+
+    public Set<Specialty> getSpecialties() {
+        return specialties;
+    }
+
+    public void setSpecialties(Set<Specialty> specialties) {
+        this.specialties = specialties;
+    }
+
+    public List<String> getMissingFields() {
+        return missingFields;
+    }
+
+    public void setMissingFields(List<String> missingFields) {
+        this.missingFields = missingFields;
     }
 }

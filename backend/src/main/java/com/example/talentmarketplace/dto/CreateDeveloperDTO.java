@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Set;
+
 @Getter
 @Setter
 public class CreateDeveloperDTO {
@@ -15,4 +17,6 @@ public class CreateDeveloperDTO {
     private String location;
 
     private String profilePicture;
+
+    private Set<String> specialties;
 }

@@ -10,4 +10,6 @@ public class UpdateBusinessDTO {
     private String bio;
     private String location;
     private String profilePicture;
+    private Boolean notifications;
+    private Boolean invisible;
 }
