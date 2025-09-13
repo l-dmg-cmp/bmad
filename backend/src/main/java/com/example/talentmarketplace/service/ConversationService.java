@@ -14,6 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 @Service
 public class ConversationService {
 
@@ -21,17 +25,23 @@ public class ConversationService {
     private final DeveloperRepository developerRepository;
     private final BusinessRepository businessRepository;
     private final UserService userService;
+    private final DeveloperService developerService;
+    private final BusinessService businessService;
 
     @Autowired
     public ConversationService(
             ConversationRepository conversationRepository,
             DeveloperRepository developerRepository,
             BusinessRepository businessRepository,
-            UserService userService) {
+            UserService userService,
+            DeveloperService developerService,
+            BusinessService businessService) {
         this.conversationRepository = conversationRepository;
         this.developerRepository = developerRepository;
         this.businessRepository = businessRepository;
         this.userService = userService;
+        this.developerService = developerService;
+        this.businessService = businessService;
     }
 
     @Transactional
@@ -55,11 +65,37 @@ public class ConversationService {
         return convertToDTO(savedConversation);
     }
 
+    public List<ConversationDTO> getConversationsForCurrentUser() {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            throw new IllegalStateException("No authenticated user found");
+        }
+
+        List<Conversation> conversations;
+        
+        // Check if user is a business or developer
+        Optional<Business> business = businessRepository.findByUserId(currentUser.getId());
+        if (business.isPresent()) {
+            conversations = conversationRepository.findByBusinessIdOrderByUpdatedAtDesc(business.get().getId());
+        } else {
+            Optional<Developer> developer = developerRepository.findByUserId(currentUser.getId());
+            if (developer.isPresent()) {
+                conversations = conversationRepository.findByDeveloperIdOrderByUpdatedAtDesc(developer.get().getId());
+            } else {
+                throw new ResourceNotFoundException("No business or developer profile found for current user");
+            }
+        }
+
+        return conversations.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     private ConversationDTO convertToDTO(Conversation conversation) {
         ConversationDTO conversationDTO = new ConversationDTO();
         conversationDTO.setId(conversation.getId());
-        conversationDTO.setDeveloperId(conversation.getDeveloper().getId());
-        conversationDTO.setBusinessId(conversation.getBusiness().getId());
+        conversationDTO.setDeveloper(developerService.convertToDTO(conversation.getDeveloper()));
+        conversationDTO.setBusiness(businessService.convertToDTO(conversation.getBusiness()));
         conversationDTO.setCreatedAt(conversation.getCreatedAt());
         conversationDTO.setUpdatedAt(conversation.getUpdatedAt());
         return conversationDTO;

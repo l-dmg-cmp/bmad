@@ -40,6 +40,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         // JWT Token is in the form "Bearer token". Remove Bearer word and get only the Token
         if (requestTokenHeader != null && requestTokenHeader.startsWith("Bearer ")) {
             jwtToken = requestTokenHeader.substring(7);
+            logger.info("Extracted JWT Token: " + jwtToken.substring(0, Math.min(20, jwtToken.length())) + "...");
             try {
                 username = jwtTokenUtil.getUsernameFromToken(jwtToken);
                 logger.info("JWT Token received. Username: " + username);
@@ -57,9 +58,16 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
-            // if token is valid configure Spring Security to manually set authentication
-            if (jwtTokenUtil.validateToken(jwtToken, userDetails) && !tokenBlacklistService.isTokenBlacklisted(jwtToken)) {
-                logger.info("JWT Token is valid. Setting authentication context.");
+            // Check if token is blacklisted first
+            boolean isBlacklisted = tokenBlacklistService.isTokenBlacklisted(jwtToken);
+            logger.info("Token blacklist check - Token: " + jwtToken.substring(0, Math.min(20, jwtToken.length())) + "..., Is blacklisted: " + isBlacklisted);
+            
+            boolean isTokenValid = jwtTokenUtil.validateToken(jwtToken, userDetails);
+            logger.info("Token validation check - Is valid: " + isTokenValid);
+
+            // if token is valid and not blacklisted configure Spring Security to manually set authentication
+            if (isTokenValid && !isBlacklisted) {
+                logger.info("JWT Token is valid and not blacklisted. Setting authentication context.");
                 UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());
                 usernamePasswordAuthenticationToken
@@ -67,7 +75,11 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
                 logger.info("Authentication context set for user: " + username);
             } else {
-                logger.warn("JWT Token validation failed.");
+                if (isBlacklisted) {
+                    logger.warn("JWT Token validation failed: Token is blacklisted");
+                } else {
+                    logger.warn("JWT Token validation failed: Token is invalid");
+                }
             }
         }
         chain.doFilter(request, response);

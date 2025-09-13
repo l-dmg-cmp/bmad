@@ -122,14 +122,19 @@ public class AuthService {
             token = token.substring(7);
         }
         
+        System.out.println("AuthService.logout - Processing token: " + token.substring(0, Math.min(20, token.length())) + "...");
+        
         // Get token expiry date from JWT
         java.time.LocalDateTime expiryDate = jwtTokenUtil.getExpirationDateFromToken(token)
                 .toInstant()
                 .atZone(java.time.ZoneId.systemDefault())
                 .toLocalDateTime();
         
+        System.out.println("AuthService.logout - Token expiry date: " + expiryDate);
+        
         // Add token to blacklist
         tokenBlacklistService.blacklistToken(token, expiryDate);
+        System.out.println("AuthService.logout - Token added to blacklist successfully");
     }
 
     private String generateReferralCode() {

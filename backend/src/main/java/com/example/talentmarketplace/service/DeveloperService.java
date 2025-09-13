@@ -153,7 +153,7 @@ public class DeveloperService {
         return convertToDTO(updatedDeveloper);
     }
 
-    private DeveloperDTO convertToDTO(Developer developer) {
+    public DeveloperDTO convertToDTO(Developer developer) {
         DeveloperDTO developerDTO = new DeveloperDTO();
         developerDTO.setId(developer.getId());
         developerDTO.setName(developer.getName());

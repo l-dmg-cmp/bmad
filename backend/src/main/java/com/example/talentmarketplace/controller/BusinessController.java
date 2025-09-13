@@ -28,6 +28,11 @@ public class BusinessController {
         return ResponseEntity.created(URI.create("/api/businesses/" + newBusiness.getId())).body(newBusiness);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<BusinessDTO> getBusinessById(@PathVariable Long id) {
+        return ResponseEntity.ok(businessService.getBusinessById(id));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<BusinessDTO> updateBusiness(@PathVariable Long id, @RequestBody UpdateBusinessDTO updateBusinessDTO) {
         return ResponseEntity.ok(businessService.updateBusiness(id, updateBusinessDTO));

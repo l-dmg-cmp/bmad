@@ -35,23 +35,22 @@ public class MessageService {
         this.userRepository = userRepository;
     }
 
-    public MessageDTO createMessage(Long conversationId, CreateMessageDTO createMessageDTO) {
+    public MessageDTO createMessage(CreateMessageDTO createMessageDTO) {
         // Get current authenticated user
         String currentUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         User sender = userRepository.findByEmail(currentUserEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         // Verify conversation exists
-        Conversation conversation = conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new ResourceNotFoundException("Conversation not found with id: " + conversationId));
+        Conversation conversation = conversationRepository.findById(createMessageDTO.getConversationId())
+                .orElseThrow(() -> new ResourceNotFoundException("Conversation not found with id: " + createMessageDTO.getConversationId()));
 
         // Create message
         Message message = new Message();
         message.setConversation(conversation);
         message.setSenderId(sender.getId());
-        message.setSenderType("USER"); // Could be "DEVELOPER" or "BUSINESS" based on user type
+        message.setSenderType(sender.getClass().getSimpleName().toLowerCase());
         message.setBody(createMessageDTO.getBody());
-        message.setCreatedAt(LocalDateTime.now());
 
         Message savedMessage = messageRepository.save(message);
         return convertToDTO(savedMessage);

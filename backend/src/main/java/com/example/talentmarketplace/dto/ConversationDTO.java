@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 @Setter
 public class ConversationDTO {
     private Long id;
-    private Long developerId;
-    private Long businessId;
+    private DeveloperDTO developer;
+    private BusinessDTO business;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

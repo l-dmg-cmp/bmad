@@ -23,6 +23,12 @@ public class BusinessService {
         this.userService = userService;
     }
 
+    public BusinessDTO getBusinessById(Long id) {
+        Business business = businessRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Business not found with id: " + id));
+        return convertToDTO(business);
+    }
+
     @Transactional
     public BusinessDTO createBusiness(CreateBusinessDTO createBusinessDTO) {
         User currentUser = userService.getCurrentUser();
@@ -71,7 +77,7 @@ public class BusinessService {
         return convertToDTO(updatedBusiness);
     }
 
-    private BusinessDTO convertToDTO(Business business) {
+    public BusinessDTO convertToDTO(Business business) {
         BusinessDTO businessDTO = new BusinessDTO();
         businessDTO.setId(business.getId());
         businessDTO.setName(business.getName());
