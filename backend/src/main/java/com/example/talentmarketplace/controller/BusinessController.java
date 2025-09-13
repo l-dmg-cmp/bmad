@@ -1,0 +1,35 @@
+package com.example.talentmarketplace.controller;
+
+import com.example.talentmarketplace.dto.BusinessDTO;
+import com.example.talentmarketplace.dto.CreateBusinessDTO;
+import com.example.talentmarketplace.dto.UpdateBusinessDTO;
+import com.example.talentmarketplace.service.BusinessService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+
+@RestController
+@RequestMapping("/api/businesses")
+public class BusinessController {
+
+    private final BusinessService businessService;
+
+    @Autowired
+    public BusinessController(BusinessService businessService) {
+        this.businessService = businessService;
+    }
+
+    @PostMapping
+    public ResponseEntity<BusinessDTO> createBusiness(@Valid @RequestBody CreateBusinessDTO createBusinessDTO) {
+        BusinessDTO newBusiness = businessService.createBusiness(createBusinessDTO);
+        return ResponseEntity.created(URI.create("/api/businesses/" + newBusiness.getId())).body(newBusiness);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BusinessDTO> updateBusiness(@PathVariable Long id, @RequestBody UpdateBusinessDTO updateBusinessDTO) {
+        return ResponseEntity.ok(businessService.updateBusiness(id, updateBusinessDTO));
+    }
+}

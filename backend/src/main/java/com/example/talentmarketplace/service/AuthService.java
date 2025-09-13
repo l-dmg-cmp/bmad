@@ -1,0 +1,119 @@
+package com.example.talentmarketplace.service;
+
+import com.example.talentmarketplace.dto.LoginRequest;
+import com.example.talentmarketplace.dto.LoginResponse;
+import com.example.talentmarketplace.dto.RegisterRequest;
+import com.example.talentmarketplace.entity.User;
+import com.example.talentmarketplace.repository.UserRepository;
+import com.example.talentmarketplace.security.JwtTokenUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class AuthService {
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtTokenUtil jwtTokenUtil;
+
+    public LoginResponse login(LoginRequest loginRequest) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getEmail(),
+                            loginRequest.getPassword()
+                    )
+            );
+
+            User user = userRepository.findByEmail(loginRequest.getEmail())
+                    .orElseThrow(() -> new BadCredentialsException("User not found"));
+
+            if (user.isSuspended()) {
+                throw new BadCredentialsException("User account is suspended");
+            }
+
+            String token = jwtTokenUtil.generateToken(
+                    user.getEmail(),
+                    user.getId(),
+                    user.isAdmin()
+            );
+
+            return new LoginResponse(
+                    token,
+                    user.getId(),
+                    user.getEmail(),
+                    user.isAdmin(),
+                    user.isSuspended()
+            );
+
+        } catch (Exception e) {
+            throw new BadCredentialsException("Invalid credentials");
+        }
+    }
+
+    @Transactional
+    public LoginResponse register(RegisterRequest registerRequest) {
+        // Validate password confirmation
+        if (!registerRequest.getPassword().equals(registerRequest.getPasswordConfirmation())) {
+            throw new IllegalArgumentException("Passwords do not match");
+        }
+
+        // Check if user already exists
+        Optional<User> existingUser = userRepository.findByEmail(registerRequest.getEmail());
+        if (existingUser.isPresent()) {
+            throw new IllegalArgumentException("User with this email already exists");
+        }
+
+        // Create new user
+        User user = new User();
+        user.setEmail(registerRequest.getEmail());
+        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
+        user.setAdmin(false);
+        user.setSuspended(false);
+        
+        // Generate referral code if not provided
+        if (registerRequest.getReferralCode() != null && !registerRequest.getReferralCode().trim().isEmpty()) {
+            user.setReferralCode(registerRequest.getReferralCode());
+        } else {
+            user.setReferralCode(generateReferralCode());
+        }
+
+        User savedUser = userRepository.save(user);
+
+        // Generate JWT token
+        String token = jwtTokenUtil.generateToken(
+                savedUser.getEmail(),
+                savedUser.getId(),
+                savedUser.isAdmin()
+        );
+
+        return new LoginResponse(
+                token,
+                savedUser.getId(),
+                savedUser.getEmail(),
+                savedUser.isAdmin(),
+                savedUser.isSuspended()
+        );
+    }
+
+    private String generateReferralCode() {
+        return UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    }
+}
