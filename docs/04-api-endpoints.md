@@ -112,3 +112,8 @@ Creates or finds a push notification token for the current user. This is used to
   ```
 
 - **`422 Unprocessable Entity`**: The request was invalid (e.g., missing parameters).
+---
+
+### Developers
+
+For endpoints related to creating, updating, and managing developer profiles, please see the [Developer API Endpoints](docs/07-api-developers-endpoints.md) documentation.
