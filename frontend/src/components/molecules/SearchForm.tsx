@@ -1,68 +1,110 @@
-import React from 'react';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import React, { useState } from 'react';
 import { Button, Input } from '../atoms';
 
-export interface SearchFormProps {
-  onSearch: (query: string) => void;
-  placeholder?: string;
-  initialValue?: string;
-  isLoading?: boolean;
-  className?: string;
+export interface SearchFilters {
+  roleLevels: string[];
+  roleTypes: string[];
+  specialties: string[];
+  location: string;
 }
 
-const SearchForm: React.FC<SearchFormProps> = ({
-  onSearch,
-  placeholder = 'Search developers...',
-  initialValue = '',
-  isLoading = false,
-  className,
-}) => {
-  const [query, setQuery] = React.useState(initialValue);
+export interface SearchFormProps {
+  onSearch: (filters: SearchFilters) => void;
+  isLoading?: boolean;
+}
+
+const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
+  const [filters, setFilters] = useState<SearchFilters>({
+    roleLevels: [],
+    roleTypes: [],
+    specialties: [],
+    location: '',
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      [name]: value,
+    }));
+  };
+
+  const handleMultiSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const { name, options } = e.target;
+    const value = Array.from(options)
+      .filter((option) => option.selected)
+      .map((option) => option.value);
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      [name]: value,
+    }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch(query.trim());
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
+    onSearch(filters);
   };
 
   return (
-    <form 
-      onSubmit={handleSubmit}
-      className={`flex gap-3 ${className || ''}`}
-      role="search"
-    >
-      <div className="flex-1">
-        <Input
-          label="Search"
-          type="text"
-          value={query}
-          onChange={handleInputChange}
-          placeholder={placeholder}
-          className="pr-10"
-          aria-label="Search query"
-        />
-        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-          <MagnifyingGlassIcon 
-            className="h-5 w-5 text-navy-mid" 
-            aria-hidden="true"
-          />
-        </div>
-      </div>
-      
-      <div className="flex items-end">
-        <Button
-          type="submit"
-          variant="primary"
-          isLoading={isLoading}
-          disabled={!query.trim() || isLoading}
-          aria-label="Submit search"
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="roleLevels" className="block text-sm font-medium text-gray-700">
+          Role Levels
+        </label>
+        <select
+          multiple
+          id="roleLevels"
+          name="roleLevels"
+          value={filters.roleLevels}
+          onChange={handleMultiSelectChange}
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
-          Search
-        </Button>
+          {/* Add options for role levels here */}
+        </select>
       </div>
+      <div>
+        <label htmlFor="roleTypes" className="block text-sm font-medium text-gray-700">
+          Role Types
+        </label>
+        <select
+          multiple
+          id="roleTypes"
+          name="roleTypes"
+          value={filters.roleTypes}
+          onChange={handleMultiSelectChange}
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+        >
+          {/* Add options for role types here */}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="specialties" className="block text-sm font-medium text-gray-700">
+          Specialties
+        </label>
+        <select
+          multiple
+          id="specialties"
+          name="specialties"
+          value={filters.specialties}
+          onChange={handleMultiSelectChange}
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+        >
+          {/* Add options for specialties here */}
+        </select>
+      </div>
+      <div>
+        <Input
+          label="Location"
+          id="location"
+          name="location"
+          value={filters.location}
+          onChange={handleInputChange}
+          placeholder="e.g., New York, USA"
+        />
+      </div>
+      <Button type="submit" variant="primary" isLoading={isLoading} className="w-full">
+        Search
+      </Button>
     </form>
   );
 };

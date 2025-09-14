@@ -1,67 +1,31 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import apiClient from '../api/apiClient';
-import { Avatar, Button } from '../components/atoms';
-import { PencilIcon, ShareIcon } from '@heroicons/react/24/outline';
-
-interface Business {
-  id: number;
-  name: string;
-  bio: string;
-  avatarUrl?: string;
-}
+import { useBusinessProfile } from '../api/business';
 
 const BusinessProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { data: business, isLoading, error } = useQuery<Business>({
-    queryKey: ['business', id],
-    queryFn: () => apiClient.get(`/businesses/${id}`),
-  });
+  const { data: profile, isLoading, error } = useBusinessProfile(id!);
+
+  if (!id) {
+    return <div>No profile ID provided</div>;
+  }
 
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
   if (error) {
-    return <div>Error loading business profile</div>;
+    return <div>Error: {error.message}</div>;
   }
 
-  if (!business) {
-    return <div>Business not found</div>;
+  if (!profile) {
+    return <div>Profile not found</div>;
   }
 
   return (
-    <div className="max-w-4xl mx-auto py-8">
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-        <div className="h-48 bg-navy-lightest" />
-        <div className="px-6 py-4">
-          <div className="flex items-end -mt-20">
-            <Avatar
-              src={business.avatarUrl}
-              alt={business.name}
-              size="xl"
-              className="border-4 border-white"
-            />
-            <div className="ml-4 flex-1">
-              <h1 className="text-3xl font-bold text-navy">{business.name}</h1>
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={() => {}} variant="secondary" size="sm">
-                <PencilIcon className="h-4 w-4 mr-2" />
-                Edit Profile
-              </Button>
-              <Button onClick={() => {}} variant="tertiary" size="sm">
-                <ShareIcon className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-        <div className="px-6 py-4 border-t border-navy-lightest">
-          <h2 className="text-lg font-semibold text-navy mb-2">About</h2>
-          <p className="text-base text-navy-mid">{business.bio}</p>
-        </div>
-      </div>
+    <div className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold mb-4">{profile.name}</h1>
+      {/* Display other profile details here */}
     </div>
   );
 };

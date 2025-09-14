@@ -1,22 +1,37 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/apiClient';
-import { DeveloperCard, SearchForm, Developer } from '../components/molecules';
-import { Button } from '../components/atoms';
+import { DeveloperCard, SearchForm, Developer, SearchFilters } from '../components/molecules';
+import { Button, Pagination } from '../components/atoms';
 
 const DeveloperSearchPage: React.FC = () => {
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState<SearchFilters>({
+    roleLevels: [],
+    roleTypes: [],
+    specialties: [],
+    location: '',
+  });
+  const [currentPage, setCurrentPage] = useState(1);
   const { data, isLoading, error } = useQuery<{ developers: Developer[], totalPages: number }>({
-    queryKey: ['developers', filters],
+    queryKey: ['developers', filters, currentPage],
     queryFn: async () => {
-      const data = await apiClient.get<Developer[]>(`/developers?${new URLSearchParams(filters as any)}`);
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          value.forEach((v) => params.append(key, v));
+        } else if (value) {
+          params.set(key, String(value));
+        }
+      });
+      params.set('page', String(currentPage));
+      const data = await apiClient.get<Developer[]>(`/api/developers?${params.toString()}`);
       return { developers: data, totalPages: 1 };
     },
     initialData: { developers: [], totalPages: 0 },
   });
 
-  const handleSearch = (query: string) => {
-    setFilters({ ...filters, query });
+  const handleSearch = (newFilters: SearchFilters) => {
+    setFilters(newFilters);
   };
 
   if (error) {
@@ -44,7 +59,11 @@ const DeveloperSearchPage: React.FC = () => {
             </div>
           )}
           <div className="mt-8 flex justify-center">
-            {/* Add pagination controls here */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={data?.totalPages || 1}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </div>
       </div>

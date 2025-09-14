@@ -5,6 +5,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   label: string;
   error?: string;
   helperText?: string;
+  labelClassName?: string;
 }
 
 const Input: React.FC<InputProps> = ({
@@ -13,6 +14,7 @@ const Input: React.FC<InputProps> = ({
   helperText,
   id,
   className,
+  labelClassName,
   disabled,
   ...props
 }) => {
@@ -34,7 +36,7 @@ const Input: React.FC<InputProps> = ({
     <div className="space-y-1">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-navy-mid"
+        className={clsx("block text-sm font-medium text-navy-mid", labelClassName)}
       >
         {label}
       </label>

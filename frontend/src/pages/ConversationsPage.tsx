@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/apiClient';
 import { Avatar } from '../components/atoms';
+import MessageThread from '../components/organisms/MessageThread';
 
 interface Conversation {
   id: number;
@@ -54,9 +55,7 @@ const ConversationsPage: React.FC = () => {
         </div>
         <div className="md:col-span-2">
           {selectedConversationId ? (
-            <div>
-              {/* Message thread will go here */}
-            </div>
+            <MessageThread conversationId={selectedConversationId} />
           ) : (
             <div className="flex items-center justify-center h-full">
               <p className="text-gray-500">Select a conversation to start chatting</p>
