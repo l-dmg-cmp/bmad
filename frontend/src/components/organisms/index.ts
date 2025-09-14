@@ -5,5 +5,5 @@ export { default as Layout } from './Layout';
 export { default as SessionGate } from './SessionGate';
 export { default as ImpersonationBanner } from './ImpersonationBanner';
 
-export type { HeaderProps, User } from './Header';
+export type { HeaderProps } from './Header';
 export type { DeveloperProfileProps } from './DeveloperProfile';

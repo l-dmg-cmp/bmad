@@ -68,15 +68,15 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
         
         <div className="flex-1 min-w-0">
           <h3 className="text-xl font-medium text-navy truncate">
-            {name}
+            {name || 'Unnamed Developer'}
           </h3>
           <p className="text-base text-navy-mid truncate">
-            {title}
+            {title || 'No title'}
           </p>
           
           <div className="flex items-center mt-2 text-sm text-navy-mid">
             <MapPinIcon className="h-4 w-4 mr-1" aria-hidden="true" />
-            <span>{location}</span>
+            <span>{location || 'Unknown location'}</span>
           </div>
         </div>
         

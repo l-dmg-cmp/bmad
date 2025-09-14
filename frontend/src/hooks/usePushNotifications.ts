@@ -3,10 +3,10 @@ import { createOrUpdateToken, deleteToken } from '@/api/services/notificationSer
 import { useSessionStore } from '@/store/useSessionStore';
 
 const usePushNotifications = () => {
-  const { user } = useSessionStore();
+  const { isInitialized } = useSessionStore();
 
   useEffect(() => {
-    if (!user) return;
+    if (!isInitialized) return;
 
     // This is a placeholder for the push notification token
     const token = 'mock-push-notification-token';
@@ -14,7 +14,6 @@ const usePushNotifications = () => {
 
     const registerToken = async () => {
       try {
-        console.log('usePushNotifications: Attempting to register push notification token.');
         await createOrUpdateToken({ token, platform });
         console.log('Push notification token registered successfully.');
       } catch (error) {
@@ -40,7 +39,7 @@ const usePushNotifications = () => {
     return () => {
       unregisterToken();
     };
-  }, [user]);
+  }, [isInitialized]);
 };
 
 export default usePushNotifications;

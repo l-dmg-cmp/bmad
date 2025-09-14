@@ -62,7 +62,7 @@ public class AuthService {
                     token,
                     user.getId(),
                     user.getEmail(),
-                    user.isAdmin(),
+                    user.getUserType().name().toLowerCase(),
                     user.isSuspended()
             );
 
@@ -119,7 +119,7 @@ public class AuthService {
                 token,
                 savedUser.getId(),
                 savedUser.getEmail(),
-                savedUser.isAdmin(),
+                savedUser.getUserType().name().toLowerCase(),
                 savedUser.isSuspended()
         );
     }

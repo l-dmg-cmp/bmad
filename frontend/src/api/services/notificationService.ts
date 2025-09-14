@@ -3,12 +3,12 @@ import { NotificationSettings } from '@/types/notificationSettings';
 import { Notification } from '@/types/notification';
 
 export const getNotificationSettings = async (): Promise<NotificationSettings> => {
-  const response = await apiClient.get<NotificationSettings>('/settings/notifications');
+  const response = await apiClient.get<NotificationSettings>('/api/settings/notifications');
   return response.data;
 };
 
 export const updateNotificationSettings = async (settings: NotificationSettings): Promise<NotificationSettings> => {
-  const response = await apiClient.put<NotificationSettings>('/settings/notifications', settings);
+  const response = await apiClient.put<NotificationSettings>('/api/settings/notifications', settings);
   return response.data;
 };
 

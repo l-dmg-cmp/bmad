@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { User } from '../components/organisms';
+import { User } from '../types';
 import { authService } from '../api/services/authService';
 
 interface SessionState {
   user: User | null;
   token: string | null;
   isAdmin: boolean;
+  isInitialized: boolean;
   login: (user: User, token: string) => void;
   logout: () => Promise<void>;
   setToken: (token: string) => void;
@@ -18,12 +19,13 @@ export const useSessionStore = create<SessionState>()(
       user: null,
       token: null,
       isAdmin: false,
-      login: (user, token) => set({ user, token, isAdmin: user.role === 'admin' }),
+      isInitialized: false,
+      login: (user, token) => set({ user, token, isAdmin: user.role === 'admin', isInitialized: true }),
       logout: async () => {
         try {
           await authService.logout();
         } finally {
-          set({ user: null, token: null, isAdmin: false });
+          set({ user: null, token: null, isAdmin: false, isInitialized: false });
         }
       },
       setToken: (token) => set({ token }),

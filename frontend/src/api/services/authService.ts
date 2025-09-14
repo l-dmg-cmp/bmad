@@ -7,7 +7,6 @@ interface LoginCredentials {
 }
 
 interface RegisterCredentials extends LoginCredentials {
-  name: string;
   passwordConfirmation: string;
   userType: 'DEVELOPER' | 'BUSINESS';
 }

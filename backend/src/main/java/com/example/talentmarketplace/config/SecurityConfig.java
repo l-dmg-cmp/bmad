@@ -60,6 +60,7 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/developers").authenticated()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/businesses").authenticated()
                 .requestMatchers("/api/conversations/**").authenticated()
+                .requestMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))

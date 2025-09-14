@@ -59,7 +59,7 @@ export interface LoginResponse {
   type: string;
   id: number;
   email: string;
-  admin: boolean;
+  role: 'developer' | 'business' | 'admin';
   suspended: boolean;
 }
 

@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { User } from '../types';
 
 interface RegisterFormValues {
-  name: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -19,7 +18,6 @@ const RegisterPage: React.FC = () => {
   const { login } = useSessionStore();
   const navigate = useNavigate();
   const [formData, setFormData] = useState<RegisterFormValues>({
-    name: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -30,14 +28,28 @@ const RegisterPage: React.FC = () => {
   const mutation = useMutation({
     mutationFn: authService.register,
     onSuccess: (response) => {
+      const { data } = response;
       const user: User = {
-        id: response.id,
-        name: formData.name, // The register response doesn't include the name
-        email: response.email,
-        role: response.admin ? 'admin' : 'developer', // Assuming default role
+        id: data.id,
+        name: data.email, // Use email as a fallback for the name
+        email: data.email,
+        role: data.role,
       };
-      login(user, response.token);
-      navigate('/');
+      login(user, data.token);
+
+      switch (user.role) {
+        case 'admin':
+          navigate('/admin');
+          break;
+        case 'business':
+          navigate('/businesses');
+          break;
+        case 'developer':
+          navigate('/developers');
+          break;
+        default:
+          navigate('/');
+      }
     },
     onError: (error) => {
       console.error('Registration failed:', error);
@@ -48,7 +60,6 @@ const RegisterPage: React.FC = () => {
   const validateForm = (): boolean => {
     const newErrors: Partial<RegisterFormValues> = {};
 
-    if (!formData.name.trim()) newErrors.name = 'Name is required';
     if (!formData.email.trim()) newErrors.email = 'Email is required';
     if (!formData.password) newErrors.password = 'Password is required';
     if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = "Passwords don't match";
@@ -69,10 +80,12 @@ const RegisterPage: React.FC = () => {
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
+      const { confirmPassword, ...payload } = formData;
       mutation.mutate({
-        ...formData,
-        userType: 'DEVELOPER', // Or 'BUSINESS' based on a form field
-        passwordConfirmation: formData.confirmPassword,
+        email: payload.email,
+        password: payload.password,
+        userType: payload.userType,
+        passwordConfirmation: confirmPassword,
       });
     }
   };
@@ -81,13 +94,6 @@ const RegisterPage: React.FC = () => {
     <div className="max-w-md mx-auto mt-10 p-8 border rounded-lg shadow-lg">
       <h1 className="text-3xl font-bold text-center mb-6">Create Account</h1>
       <form onSubmit={onSubmit} className="space-y-6">
-        <Input
-          label="Name"
-          type="text"
-          value={formData.name}
-          onChange={handleInputChange('name')}
-          error={errors.name}
-        />
         <Input
           label="Email"
           type="email"

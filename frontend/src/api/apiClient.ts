@@ -12,7 +12,6 @@ apiClient.interceptors.request.use(
   (config) => {
     const { token } = useSessionStore.getState();
     if (token) {
-      console.log('Interceptor: Setting Authorization header', { token });
       config.headers['Authorization'] = `Bearer ${token}`;
     }
     return config;

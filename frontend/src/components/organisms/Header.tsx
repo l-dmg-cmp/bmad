@@ -8,14 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Avatar, Button } from '../atoms';
 import { useSessionStore } from '../../store/useSessionStore';
-
-export interface User {
-  id: number;
-  name: string;
-  email: string;
-  avatarUrl?: string;
-  role: 'developer' | 'business' | 'admin';
-}
+import { User } from '../../types';
 
 export interface HeaderProps {
   notificationCount?: number;
@@ -28,7 +21,7 @@ const Header: React.FC<HeaderProps> = ({
   messageCount = 0,
   className,
 }) => {
-  const { user, logout } = useSessionStore();
+  const { user, logout, isAdmin } = useSessionStore();
 
   const handleLogout = async () => {
     await logout();
@@ -51,21 +44,65 @@ const Header: React.FC<HeaderProps> = ({
     setIsMobileMenuOpen(false);
   };
 
-  const navigationItems = [
-    { label: 'Developers', path: '/developers' },
-    { label: 'Businesses', path: '/businesses' },
-    { label: 'About', path: '/about' },
-    { label: 'Pricing', path: '/pricing' },
-  ];
+  const navigationItems = React.useMemo(() => {
+    const baseNavigation = [
+      { label: 'About', path: '/about' },
+      { label: 'Pricing', path: '/pricing' },
+    ];
 
-  const userMenuItems = user ? [
-    { label: 'Profile', path: `/developers/${user.id}` }, // Assuming developer profile for now
-    { label: 'Settings', path: '/settings/notifications' },
-  ] : [];
+    if (!user || !user.role) {
+      return [
+        { label: 'Developers', path: '/developers' },
+        { label: 'Businesses', path: '/businesses' },
+        ...baseNavigation,
+      ];
+    }
 
-  if (user?.role === 'admin') {
-    userMenuItems.push({ label: 'Admin Dashboard', path: '/admin' });
-  }
+    const isDeveloper = user.role.includes('developer');
+    const isBusiness = user.role.includes('business');
+
+    if (isDeveloper) {
+      return [
+        { label: 'Find Businesses', path: '/businesses' },
+        ...baseNavigation,
+      ];
+    }
+
+    if (isBusiness) {
+      return [
+        { label: 'Find Developers', path: '/developers' },
+        ...baseNavigation,
+      ];
+    }
+
+    return [
+      { label: 'Developers', path: '/developers' },
+      { label: 'Businesses', path: '/businesses' },
+      ...baseNavigation,
+    ];
+  }, [user]);
+
+  const userMenuItems = React.useMemo(() => {
+    if (!user || !user.role) {
+      return [];
+    }
+
+    const profilePath = user.role === 'developer'
+      ? `/developers/${user.id}`
+      : `/businesses/${user.id}`;
+
+    const items = [
+      { label: 'Profile', path: profilePath },
+      { label: 'Settings', path: '/settings/notifications' },
+    ];
+
+    if (isAdmin) {
+      items.push({ label: 'Admin Dashboard', path: '/admin' });
+    }
+
+    return items;
+  }, [user, isAdmin]);
+
 
   return (
     <header className={`bg-white shadow-sm border-b border-navy-lightest ${className || ''}`}>
@@ -135,8 +172,8 @@ const Header: React.FC<HeaderProps> = ({
                     aria-haspopup="true"
                   >
                     <Avatar
-                      src={user.avatarUrl}
-                      alt={user.name}
+                      src={user.avatarUrl || ''}
+                      alt={user.name || ''}
                       size="sm"
                     />
                   </button>

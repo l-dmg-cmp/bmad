@@ -3,7 +3,8 @@ import { Business } from '../../types';
 
 export const businessService = {
   getBusinesses: (params: URLSearchParams = new URLSearchParams()) => {
-    return apiClient.get<{ content: Business[] }>(`/api/search/businesses?${params.toString()}`).then(data => data.content);
+    return apiClient.get<{ content: Business[] }>(`/api/search/businesses?${params.toString()}`)
+      .then(response => response.data.content || []);
   },
   getBusinessById: (id: number) => {
     return apiClient.get<Business>(`/api/businesses/${id}`);

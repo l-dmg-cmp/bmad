@@ -6,16 +6,16 @@ public class LoginResponse {
     private String type = "Bearer";
     private Long id;
     private String email;
-    private boolean admin;
+    private String role;
     private boolean suspended;
     
     public LoginResponse() {}
     
-    public LoginResponse(String token, Long id, String email, boolean admin, boolean suspended) {
+    public LoginResponse(String token, Long id, String email, String role, boolean suspended) {
         this.token = token;
         this.id = id;
         this.email = email;
-        this.admin = admin;
+        this.role = role;
         this.suspended = suspended;
     }
     
@@ -51,12 +51,12 @@ public class LoginResponse {
         this.email = email;
     }
     
-    public boolean isAdmin() {
-        return admin;
+    public String getRole() {
+        return role;
     }
-    
-    public void setAdmin(boolean admin) {
-        this.admin = admin;
+
+    public void setRole(String role) {
+        this.role = role;
     }
     
     public boolean isSuspended() {

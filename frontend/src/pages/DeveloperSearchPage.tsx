@@ -12,7 +12,7 @@ const DeveloperSearchPage: React.FC = () => {
     location: '',
   });
   const [currentPage, setCurrentPage] = useState(1);
-  const { data, isLoading, error } = useQuery<{ developers: Developer[], totalPages: number }>({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['developers', filters, currentPage],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -24,8 +24,8 @@ const DeveloperSearchPage: React.FC = () => {
         }
       });
       params.set('page', String(currentPage));
-      const data = await apiClient.get<Developer[]>(`/api/developers?${params.toString()}`);
-      return { developers: data, totalPages: 1 };
+      const { data } = await apiClient.get<{ developers: Developer[], totalPages: number }>(`/api/developers?${params.toString()}`);
+      return data;
     },
     initialData: { developers: [], totalPages: 0 },
   });
@@ -53,9 +53,15 @@ const DeveloperSearchPage: React.FC = () => {
             <div>Loading...</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data?.developers.map((developer) => (
-                <DeveloperCard key={developer.id} developer={developer} />
-              ))}
+              {data?.developers && data.developers.length > 0 ? (
+                data.developers.map((developer) => (
+                  <DeveloperCard key={developer.id} developer={developer} />
+                ))
+              ) : (
+                <div className="col-span-full text-center text-gray-500">
+                  No developers found.
+                </div>
+              )}
             </div>
           )}
           <div className="mt-8 flex justify-center">
