@@ -1,0 +1,40 @@
+import React from 'react';
+import { MapPinIcon } from '@heroicons/react/24/outline';
+import { Avatar, Button } from '../atoms';
+import { Business } from '@/types';
+
+export interface BusinessProfileProps {
+  business: Business;
+  onContact?: (businessId: number) => void;
+}
+
+const BusinessProfile: React.FC<BusinessProfileProps> = ({ business, onContact }) => {
+  const { id, name, bio, location, profilePicture } = business;
+
+  return (
+    <div className="bg-white rounded-lg shadow-lg p-8">
+      <div className="flex items-center space-x-6 mb-6">
+        <Avatar src={profilePicture} alt={name} size="xl" />
+        <div>
+          <h1 className="text-3xl font-bold text-navy">{name}</h1>
+          <p className="text-lg text-navy-mid">{bio}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center mb-6">
+        <MapPinIcon className="h-6 w-6 mr-2 text-navy-mid" />
+        <span>{location}</span>
+      </div>
+
+      {onContact && (
+        <div className="mt-8">
+          <Button onClick={() => onContact(id)} variant="primary" size="lg">
+            Contact {name}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default BusinessProfile;

@@ -1,22 +1,14 @@
 import React, { useState } from 'react';
 import { Button, Input } from '../components/atoms';
 import { useMutation } from '@tanstack/react-query';
-import apiClient from '../api/apiClient';
+import { authService } from '../api/services/authService';
 import { useSessionStore } from '../store/useSessionStore';
 import { useNavigate } from 'react-router-dom';
+import { User } from '../types';
 
 interface LoginFormValues {
   email: string;
   password: string;
-}
-
-interface LoginResponse {
-  token: string;
-  type: string;
-  id: number;
-  email: string;
-  admin: boolean;
-  suspended: boolean;
 }
 
 const LoginPage: React.FC = () => {
@@ -29,40 +21,29 @@ const LoginPage: React.FC = () => {
   const [errors, setErrors] = useState<Partial<LoginFormValues>>({});
 
   const mutation = useMutation({
-    mutationFn: (data: LoginFormValues) =>
-      apiClient.post<LoginResponse>('/api/auth/login', data),
+    mutationFn: authService.login,
     onSuccess: (response) => {
-      // Create a user object from the response
-      const user = {
+      const user: User = {
         id: response.id,
-        name: response.email.split('@')[0], // Use email prefix as name fallback
+        name: response.email.split('@')[0], // Fallback name
         email: response.email,
-        role: (response.admin ? 'admin' : 'developer') as 'admin' | 'developer' | 'business'
+        role: response.admin ? 'admin' : 'developer', // Adjust role as needed
       };
       login(user, response.token);
-      navigate('/'); // Redirect to dashboard or home page
+      navigate('/');
     },
     onError: (error) => {
       console.error('Login failed:', error);
-      // Here you could set a general form error
+      // Handle login error
     },
   });
 
   const validateForm = (): boolean => {
     const newErrors: Partial<LoginFormValues> = {};
 
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Invalid email address';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
-    }
-
+    if (!formData.email.trim()) newErrors.email = 'Email is required';
+    if (!formData.password) newErrors.password = 'Password is required';
+    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -71,7 +52,6 @@ const LoginPage: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }));
     }

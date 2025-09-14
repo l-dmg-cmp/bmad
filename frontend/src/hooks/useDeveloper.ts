@@ -36,16 +36,17 @@ export const developerKeys = {
   lists: () => [...developerKeys.all, 'list'] as const,
   list: (filters: SearchFilters) => [...developerKeys.lists(), filters] as const,
   details: () => [...developerKeys.all, 'detail'] as const,
-  detail: (id: string) => [...developerKeys.details(), id] as const,
+  detail: (id: string | undefined) => [...developerKeys.details(), id] as const,
   search: (query: string) => [...developerKeys.all, 'search', query] as const,
 };
 
 // Hook to get a single developer
-export const useDeveloper = (id: string) => {
+export const useDeveloper = (id?: string) => {
   return useQuery({
     queryKey: developerKeys.detail(id),
     queryFn: () => apiClient.get<Developer>(`/api/developers/${id}`),
     enabled: !!id,
+    select: (response) => response.data,
   });
 };
 
@@ -74,6 +75,7 @@ export const useDevelopers = (filters: SearchFilters = {}) => {
       
       return apiClient.get<Developer[]>(url);
     },
+    select: (response) => response.data,
   });
 };
 
@@ -83,6 +85,7 @@ export const useSearchDevelopers = (query: string) => {
     queryKey: developerKeys.search(query),
     queryFn: () => apiClient.get<Developer[]>(`/api/developers/search?query=${encodeURIComponent(query)}`),
     enabled: !!query && query.length > 0,
+    select: (response) => response.data,
   });
 };
 
@@ -94,7 +97,8 @@ export const useCreateDeveloper = () => {
   return useMutation({
     mutationFn: (data: CreateDeveloperData) => 
       apiClient.post<Developer>('/api/developers', data),
-    onSuccess: (newDeveloper) => {
+    onSuccess: (response) => {
+      const newDeveloper = response.data;
       // Invalidate and refetch developers list
       queryClient.invalidateQueries({ queryKey: developerKeys.lists() });
       
@@ -121,7 +125,8 @@ export const useUpdateDeveloper = () => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateDeveloperData }) =>
       apiClient.put<Developer>(`/api/developers/${id}`, data),
-    onSuccess: (updatedDeveloper, { id }) => {
+    onSuccess: (response, { id }) => {
+      const updatedDeveloper = response.data;
       // Update the developer in the cache
       queryClient.setQueryData(
         developerKeys.detail(id),

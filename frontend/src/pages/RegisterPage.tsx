@@ -1,31 +1,18 @@
 import React, { useState } from 'react';
-import { Button, Input } from '../components/atoms';
+import { Button, Input } from '@/components/atoms';
+import Radio from '@/components/atoms/Radio';
 import { useMutation } from '@tanstack/react-query';
-import apiClient from '../api/apiClient';
+import { authService } from '../api/services/authService';
 import { useSessionStore } from '../store/useSessionStore';
 import { useNavigate } from 'react-router-dom';
+import { User } from '../types';
 
 interface RegisterFormValues {
   name: string;
   email: string;
   password: string;
   confirmPassword: string;
-}
-
-interface RegisterRequest {
-  email: string;
-  password: string;
-  passwordConfirmation: string;
-  userType: string;
-}
-
-interface RegisterResponse {
-  token: string;
-  type: string;
-  id: number;
-  email: string;
-  admin: boolean;
-  suspended: boolean;
+  userType: 'DEVELOPER' | 'BUSINESS';
 }
 
 const RegisterPage: React.FC = () => {
@@ -36,63 +23,36 @@ const RegisterPage: React.FC = () => {
     email: '',
     password: '',
     confirmPassword: '',
+    userType: 'DEVELOPER',
   });
   const [errors, setErrors] = useState<Partial<RegisterFormValues>>({});
 
   const mutation = useMutation({
-    mutationFn: (data: RegisterFormValues) => {
-      const payload: RegisterRequest = {
-        email: data.email,
-        password: data.password,
-        passwordConfirmation: data.confirmPassword,
-        userType: 'DEVELOPER' // Default to developer, could be made configurable
-      };
-      return apiClient.post<RegisterResponse>('/api/auth/register', payload);
-    },
+    mutationFn: authService.register,
     onSuccess: (response) => {
-      // Create a user object from the response
-      const user = {
+      const user: User = {
         id: response.id,
-        name: formData.name, // Use the name from form since backend doesn't return it
+        name: formData.name, // The register response doesn't include the name
         email: response.email,
-        role: 'developer' as const
+        role: response.admin ? 'admin' : 'developer', // Assuming default role
       };
       login(user, response.token);
-      navigate('/'); // Redirect to dashboard or home page
+      navigate('/');
     },
     onError: (error) => {
       console.error('Registration failed:', error);
-      // Here you could set a general form error
+      // Handle registration error
     },
   });
 
   const validateForm = (): boolean => {
     const newErrors: Partial<RegisterFormValues> = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required';
-    } else if (formData.name.trim().length < 2) {
-      newErrors.name = 'Name must be at least 2 characters';
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Invalid email address';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
-    }
-
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Please confirm your password';
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords don't match";
-    }
-
+    if (!formData.name.trim()) newErrors.name = 'Name is required';
+    if (!formData.email.trim()) newErrors.email = 'Email is required';
+    if (!formData.password) newErrors.password = 'Password is required';
+    if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = "Passwords don't match";
+    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -101,7 +61,6 @@ const RegisterPage: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }));
     }
@@ -110,7 +69,11 @@ const RegisterPage: React.FC = () => {
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
-      mutation.mutate(formData);
+      mutation.mutate({
+        ...formData,
+        userType: 'DEVELOPER', // Or 'BUSINESS' based on a form field
+        passwordConfirmation: formData.confirmPassword,
+      });
     }
   };
 
@@ -154,6 +117,25 @@ const RegisterPage: React.FC = () => {
         >
           Create Account
         </Button>
+        <fieldset className="space-y-4">
+          <legend className="text-base font-medium text-gray-900">I am a...</legend>
+          <div className="flex items-center space-x-4">
+            <Radio
+              label="Developer"
+              name="userType"
+              value="DEVELOPER"
+              checked={formData.userType === 'DEVELOPER'}
+              onChange={() => setFormData(prev => ({ ...prev, userType: 'DEVELOPER' }))}
+            />
+            <Radio
+              label="Business"
+              name="userType"
+              value="BUSINESS"
+              checked={formData.userType === 'BUSINESS'}
+              onChange={() => setFormData(prev => ({ ...prev, userType: 'BUSINESS' }))}
+            />
+          </div>
+        </fieldset>
       </form>
     </div>
   );

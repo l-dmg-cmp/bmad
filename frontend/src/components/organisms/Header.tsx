@@ -7,6 +7,7 @@ import {
   ChatBubbleLeftRightIcon
 } from '@heroicons/react/24/outline';
 import { Avatar, Button } from '../atoms';
+import { useSessionStore } from '../../store/useSessionStore';
 
 export interface User {
   id: number;
@@ -17,26 +18,22 @@ export interface User {
 }
 
 export interface HeaderProps {
-  user?: User;
-  onLogin?: () => void;
-  onRegister?: () => void;
-  onLogout?: () => void;
-  onNavigate?: (path: string) => void;
   notificationCount?: number;
   messageCount?: number;
   className?: string;
 }
 
 const Header: React.FC<HeaderProps> = ({
-  user,
-  onLogin,
-  onRegister,
-  onLogout,
-  onNavigate,
   notificationCount = 0,
   messageCount = 0,
   className,
 }) => {
+  const { user, logout } = useSessionStore();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = React.useState(false);
@@ -50,7 +47,7 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   const handleNavigation = (path: string) => {
-    onNavigate?.(path);
+    navigate(path);
     setIsMobileMenuOpen(false);
   };
 
@@ -62,10 +59,13 @@ const Header: React.FC<HeaderProps> = ({
   ];
 
   const userMenuItems = user ? [
-    { label: 'Profile', path: '/profile' },
-    { label: 'Settings', path: '/settings' },
-    { label: 'Dashboard', path: '/dashboard' },
+    { label: 'Profile', path: `/developers/${user.id}` }, // Assuming developer profile for now
+    { label: 'Settings', path: '/settings/notifications' },
   ] : [];
+
+  if (user?.role === 'admin') {
+    userMenuItems.push({ label: 'Admin Dashboard', path: '/admin' });
+  }
 
   return (
     <header className={`bg-white shadow-sm border-b border-navy-lightest ${className || ''}`}>
@@ -165,7 +165,7 @@ const Header: React.FC<HeaderProps> = ({
                         <div className="border-t border-navy-lightest mt-2 pt-2">
                           <button
                             onClick={() => {
-                              onLogout?.();
+                              handleLogout();
                               setIsUserMenuOpen(false);
                             }}
                             className="block w-full text-left px-4 py-2 text-sm text-navy-mid hover:bg-navy-lightest hover:text-navy transition-colors"

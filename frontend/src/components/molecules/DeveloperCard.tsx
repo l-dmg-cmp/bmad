@@ -7,7 +7,7 @@ export interface Developer {
   name: string;
   title: string;
   avatarUrl?: string;
-  skills: string[];
+  specialties: string[];
   location: string;
   availability?: 'available' | 'busy' | 'unavailable';
   rate?: string;
@@ -26,7 +26,7 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
   onContact,
   className,
 }) => {
-  const { id, name, title, avatarUrl, skills, location, availability, rate } = developer;
+  const { id, name, title, avatarUrl, specialties, location, availability, rate } = developer;
 
   const getAvailabilityVariant = (status?: string) => {
     switch (status) {
@@ -93,8 +93,8 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
       {/* Skills */}
       <div className="mb-4">
         <div className="flex flex-wrap gap-2">
-          {skills.slice(0, 4).map((skill, index) => (
-            <Badge 
+          {(specialties || []).slice(0, 4).map((skill, index) => (
+            <Badge
               key={index}
               variant="info"
               size="sm"
@@ -102,9 +102,9 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
               {skill}
             </Badge>
           ))}
-          {skills.length > 4 && (
+          {specialties && specialties.length > 4 && (
             <Badge variant="default" size="sm">
-              +{skills.length - 4} more
+              +{specialties.length - 4} more
             </Badge>
           )}
         </div>

@@ -20,7 +20,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 const DeveloperProfileEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: developer, isLoading, error } = useDeveloper(id!);
+  const { data: developer, isLoading, error } = useDeveloper(id);
   const updateDeveloper = useUpdateDeveloper();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
