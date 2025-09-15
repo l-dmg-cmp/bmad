@@ -81,8 +81,9 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           name="roleLevels"
           value={filters.roleLevels}
           onChange={handleMultiSelectChange}
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
+          <option value=""></option>
           {roleLevelsData?.map((roleLevel) => (
             <option key={roleLevel.id} value={roleLevel.name}>
               {roleLevel.name}
@@ -100,8 +101,9 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           name="roleTypes"
           value={filters.roleTypes}
           onChange={handleMultiSelectChange}
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
+          <option value=""></option>
           {roleTypesData?.map((roleType) => (
             <option key={roleType.id} value={roleType.name}>
               {roleType.name}
@@ -119,8 +121,9 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           name="specialties"
           value={filters.specialties}
           onChange={handleMultiSelectChange}
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
+          <option value=""></option>
           {specialtiesData?.map((specialty) => (
             <option key={specialty.id} value={specialty.name}>
               {specialty.name}
