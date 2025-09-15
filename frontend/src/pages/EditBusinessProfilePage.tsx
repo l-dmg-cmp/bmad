@@ -1,21 +1,24 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useBusinessProfile, useUpdateBusinessProfile, BusinessProfile } from '../api/business';
+import { useBusinessProfile, useUpdateBusinessProfile, UpdateBusinessData } from '../api/business';
 import BusinessProfileForm from '../components/organisms/BusinessProfileForm';
+import { Business } from '../types';
 
 const EditBusinessProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: profile, isLoading: isLoadingProfile } = useBusinessProfile(id!);
-  const { mutate, isLoading: isUpdating } = useUpdateBusinessProfile();
+  const { mutate, isPending: isUpdating } = useUpdateBusinessProfile();
 
-  const handleSubmit = (data: Omit<BusinessProfile, 'id'>) => {
+  const handleSubmit = (data: UpdateBusinessData) => {
     if (!profile) return;
-    mutate({ ...data, id: profile.id }, {
-      onSuccess: (updatedProfile: BusinessProfile) => {
-        navigate(`/business/${updatedProfile.id}`);
+    mutate({ id: profile.id, data }, {
+      onSuccess: (response) => {
+        const updatedProfile = response.data;
+        navigate(`/businesses/${updatedProfile.id}`);
       },
-      onError: (error: Error) => {
+      onError: (error: unknown) => {
+        // Here you could use getErrorMessage and set an error state to display to the user
         console.error('Failed to update profile:', error);
       },
     });

@@ -20,7 +20,7 @@ const Header: React.FC<HeaderProps> = ({
   messageCount = 0,
   className,
 }) => {
-  const { user, logout, isAdmin } = useSessionStore();
+  const { user, logout, isAdmin, profileId } = useSessionStore();
 
   const handleLogout = async () => {
     await logout();
@@ -87,13 +87,19 @@ const Header: React.FC<HeaderProps> = ({
     }
 
     const profilePath = user.role === 'developer'
-      ? `/developers/${user.id}`
-      : `/businesses/${user.id}`;
+      ? `/developers/${profileId}`
+      : `/businesses/${profileId}`;
+    
+    const editProfilePath = user.role === 'developer'
+      ? `/developers/${profileId}/edit`
+      : `/businesses/${profileId}/edit`;
 
-    const items = [
-      { label: 'Profile', path: profilePath },
-      { label: 'Settings', path: '/settings/notifications' },
-    ];
+    const items = [];
+    if (profileId) {
+      items.push({ label: 'View Profile', path: profilePath });
+      items.push({ label: 'Edit Profile', path: editProfilePath });
+    }
+    items.push({ label: 'Settings', path: '/settings/notifications' });
 
     if (isAdmin) {
       items.push({ label: 'Admin Dashboard', path: '/admin' });

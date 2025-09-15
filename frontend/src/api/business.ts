@@ -1,61 +1,41 @@
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import apiClient from './apiClient';
+import { Business } from '../types';
 
 const API_URL = '/api/businesses';
 
-// Define the Business Profile type based on the API
-export interface BusinessProfile {
-  id: string;
-  name: string;
-  // Add other fields from the API definition here
-}
+// Type for update data
+export type UpdateBusinessData = Partial<Omit<Business, 'id'>>;
+
+// Query keys
+export const businessKeys = {
+  all: ['businesses'] as const,
+  lists: () => [...businessKeys.all, 'list'] as const,
+  details: () => [...businessKeys.all, 'detail'] as const,
+  detail: (id: string | undefined) => [...businessKeys.details(), id] as const,
+};
 
 // Fetch a single business profile
-const getBusinessProfile = async (id: string): Promise<BusinessProfile> => {
-  const response = await fetch(`${API_URL}/${id}`);
-  if (!response.ok) {
-    throw new Error('Failed to fetch business profile');
-  }
-  return response.json();
-};
-
 export const useBusinessProfile = (id: string) => {
-  return useQuery<BusinessProfile, Error>(['businessProfile', id], () => getBusinessProfile(id));
-};
-
-// Create a new business profile
-const createBusinessProfile = async (profileData: Omit<BusinessProfile, 'id'>): Promise<BusinessProfile> => {
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(profileData),
+  return useQuery({
+    queryKey: businessKeys.detail(id),
+    queryFn: () => apiClient.get<Business>(`${API_URL}/${id}`),
+    enabled: !!id,
+    select: (response) => response.data,
   });
-  if (!response.ok) {
-    throw new Error('Failed to create business profile');
-  }
-  return response.json();
-};
-
-export const useCreateBusinessProfile = () => {
-  return useMutation<BusinessProfile, Error, Omit<BusinessProfile, 'id'>>(createBusinessProfile);
 };
 
 // Update an existing business profile
-const updateBusinessProfile = async (profileData: BusinessProfile): Promise<BusinessProfile> => {
-  const response = await fetch(`${API_URL}/${profileData.id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(profileData),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to update business profile');
-  }
-  return response.json();
-};
-
 export const useUpdateBusinessProfile = () => {
-  return useMutation<BusinessProfile, Error, BusinessProfile>(updateBusinessProfile);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateBusinessData }) =>
+      apiClient.put<Business>(`${API_URL}/${id}`, data),
+    onSuccess: (response, { id }) => {
+      // Update the cache
+      queryClient.setQueryData(businessKeys.detail(id.toString()), response.data);
+      // Invalidate lists
+      queryClient.invalidateQueries({ queryKey: businessKeys.lists() });
+    },
+  });
 };

@@ -10,9 +10,10 @@ import { getErrorMessage } from '../utils/getErrorMessage';
 const DeveloperProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { data: profile, isLoading, error } = useDeveloperProfile(id!);
-  const { user } = useSessionStore();
+  const { user, profileId } = useSessionStore();
   const { mutate: createConversation, isLoading: isCreating, error: createError } = useCreateConversation();
 
+  const isOwner = user?.role === 'developer' && profileId === Number(id);
   const handleStartConversation = () => {
     if (id) {
       createConversation(id);
@@ -37,9 +38,8 @@ const DeveloperProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      {profile && <DeveloperProfile developer={profile} />}
-      {/*// TODO: Fix user type, should be user.role === 'business'*/}
-      {(user as any)?.role === 'business' && (
+      {profile && <DeveloperProfile developer={profile} isOwner={isOwner} />}
+      {user?.role === 'business' && (
         <div className="mt-8">
           <Button
             onClick={handleStartConversation}
@@ -48,11 +48,11 @@ const DeveloperProfilePage: React.FC = () => {
           >
             Start Conversation
           </Button>
-          {createError && (
+          {createError ? (
             <p className="mt-2 text-sm text-red-600">
               <span>{getErrorMessage(createError)}</span>
             </p>
-          )}
+          ) : null}
         </div>
       )}
     </div>

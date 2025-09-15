@@ -25,13 +25,14 @@ const LoginPage: React.FC = () => {
   const mutation = useMutation({
     mutationFn: authService.login,
     onSuccess: ({ data }) => {
+      console.log('Login successful, data:', data); // Log the response
       const user: User = {
         id: data.id,
         name: data.email.split('@')[0], // Fallback name
         email: data.email,
         role: data.role,
       };
-      login(user, data.token);
+      login(user, data.token, data.profileId);
 
       switch (user.role) {
         case 'admin':

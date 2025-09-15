@@ -6,9 +6,10 @@ import { authService } from '../api/services/authService';
 interface SessionState {
   user: User | null;
   token: string | null;
+  profileId: number | null;
   isAdmin: boolean;
   isInitialized: boolean;
-  login: (user: User, token: string) => void;
+  login: (user: User, token: string, profileId?: number) => void;
   logout: () => Promise<void>;
   setToken: (token: string) => void;
 }
@@ -18,14 +19,15 @@ export const useSessionStore = create<SessionState>()(
     (set) => ({
       user: null,
       token: null,
+      profileId: null,
       isAdmin: false,
       isInitialized: false,
-      login: (user, token) => set({ user, token, isAdmin: user.role === 'admin', isInitialized: true }),
+      login: (user, token, profileId) => set({ user, token, profileId: profileId || null, isAdmin: user.role === 'admin', isInitialized: true }),
       logout: async () => {
         try {
           await authService.logout();
         } finally {
-          set({ user: null, token: null, isAdmin: false, isInitialized: false });
+          set({ user: null, token: null, profileId: null, isAdmin: false, isInitialized: false });
         }
       },
       setToken: (token) => set({ token }),

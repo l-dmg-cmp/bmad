@@ -35,7 +35,7 @@ const RegisterPage: React.FC = () => {
         email: data.email,
         role: data.role,
       };
-      login(user, data.token);
+      login(user, data.token, data.profileId);
 
       switch (user.role) {
         case 'admin':

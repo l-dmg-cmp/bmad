@@ -115,6 +115,7 @@ export interface LoginResponse {
   email: string;
   role: 'developer' | 'business' | 'admin';
   suspended: boolean;
+  profileId?: number;
 }
 
 export interface RegisterResponse extends LoginResponse {}

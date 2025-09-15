@@ -13,7 +13,7 @@ const profileSchema = z.object({
   location: z.string().min(2, 'Location must be at least 2 characters'),
   availability: z.enum(['available', 'busy', 'unavailable']),
   rate: z.string().optional(),
-  skills: z.string(),
+  specialties: z.string().min(1, 'At least one specialty is required'),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -25,14 +25,16 @@ const DeveloperProfileEditPage: React.FC = () => {
   const updateDeveloper = useUpdateDeveloper();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const { 
-    register, 
-    handleSubmit, 
+  const {
+    register,
+    handleSubmit,
     reset,
-    formState: { errors, isDirty } 
+    formState: { errors, isDirty },
+    watch,
   } = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
   });
+
+  console.log(watch());
 
   // Reset form when developer data is loaded
   useEffect(() => {
@@ -43,19 +45,22 @@ const DeveloperProfileEditPage: React.FC = () => {
         location: developer.location || '',
         availability: developer.availability || 'available',
         rate: developer.rate || '',
-        skills: developer.specialties?.join(', ') || '',
+        specialties: developer.specialties?.join(', ') || '',
       });
     }
   }, [developer, reset]);
 
   const onSubmit = async (data: ProfileFormValues) => {
     if (!id) return;
-    
+
     setSubmitError(null);
-    
+
     try {
-      const skillsArray = data.skills.split(',').map(skill => skill.trim()).filter(Boolean);
-      
+      const specialtiesArray = data.specialties
+        .split(',')
+        .map((skill: string) => skill.trim())
+        .filter(Boolean);
+
       await updateDeveloper.mutateAsync({
         id,
         data: {
@@ -64,7 +69,7 @@ const DeveloperProfileEditPage: React.FC = () => {
           location: data.location,
           availability: data.availability,
           rate: data.rate || undefined,
-          skills: skillsArray,
+          skills: specialtiesArray, // API expects 'skills', so we map it here
         },
       });
     } catch (error) {
@@ -181,21 +186,13 @@ const DeveloperProfileEditPage: React.FC = () => {
           error={errors.rate?.message}
         />
 
-        <div>
-          <label htmlFor="skills" className="block text-sm font-medium text-navy mb-2">
-            Skills (comma-separated)
-          </label>
-          <textarea
-            id="skills"
-            {...register('skills')}
-            rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="React, TypeScript, Node.js, etc."
-          />
-          {errors.skills && (
-            <p className="mt-1 text-sm text-red-600">{errors.skills.message}</p>
-          )}
-        </div>
+        <Input
+          label="Specialties (comma-separated)"
+          type="text"
+          placeholder="e.g., React, Node.js"
+          {...register('specialties')}
+          error={errors.specialties?.message}
+        />
 
         <div className="flex gap-4 pt-4">
           <Button

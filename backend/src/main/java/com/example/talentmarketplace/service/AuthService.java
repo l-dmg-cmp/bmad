@@ -43,6 +43,12 @@ public class AuthService {
     @Autowired
     private BusinessService businessService;
 
+    @Autowired
+    private com.example.talentmarketplace.repository.DeveloperRepository developerRepository;
+
+    @Autowired
+    private com.example.talentmarketplace.repository.BusinessRepository businessRepository;
+
     public LoginResponse login(LoginRequest loginRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -65,12 +71,20 @@ public class AuthService {
                     user.isAdmin()
             );
 
+            Long profileId = null;
+            if (user.getUserType() == com.example.talentmarketplace.entity.UserType.DEVELOPER) {
+                profileId = developerRepository.findByUserId(user.getId()).map(com.example.talentmarketplace.entity.Developer::getId).orElse(null);
+            } else if (user.getUserType() == com.example.talentmarketplace.entity.UserType.BUSINESS) {
+                profileId = businessRepository.findByUserId(user.getId()).map(com.example.talentmarketplace.entity.Business::getId).orElse(null);
+            }
+
             return new LoginResponse(
                     token,
                     user.getId(),
                     user.getEmail(),
                     user.getUserType().name().toLowerCase(),
-                    user.isSuspended()
+                    user.isSuspended(),
+                    profileId
             );
 
         } catch (Exception e) {
@@ -128,12 +142,22 @@ public class AuthService {
                 user.isAdmin()
         );
 
+        // This part already creates the profile, so the user.getDeveloper() should not be null.
+        // The existing logic is likely sufficient here, but we can make it safer.
+        Long profileId = null;
+        if (user.getUserType() == com.example.talentmarketplace.entity.UserType.DEVELOPER) {
+            profileId = developerRepository.findByUserId(user.getId()).map(com.example.talentmarketplace.entity.Developer::getId).orElse(null);
+        } else if (user.getUserType() == com.example.talentmarketplace.entity.UserType.BUSINESS) {
+            profileId = businessRepository.findByUserId(user.getId()).map(com.example.talentmarketplace.entity.Business::getId).orElse(null);
+        }
+
         return new LoginResponse(
                 token,
                 user.getId(),
                 user.getEmail(),
                 user.getUserType().name().toLowerCase(),
-                user.isSuspended()
+                user.isSuspended(),
+                profileId
         );
     }
 

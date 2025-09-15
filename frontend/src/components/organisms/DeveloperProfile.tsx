@@ -1,14 +1,17 @@
 import React from 'react';
-import { MapPinIcon, BriefcaseIcon, CurrencyDollarIcon } from '@heroicons/react/24/outline';
+import { Link } from 'react-router-dom';
+import { MapPinIcon, BriefcaseIcon, CurrencyDollarIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { Avatar, Badge, Button } from '../atoms';
+import { useSessionStore } from '../../store/useSessionStore';
 import { Developer } from '../../types';
 
 export interface DeveloperProfileProps {
   developer: Developer;
   onContact?: (developerId: number) => void;
+  isOwner?: boolean;
 }
 
-const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContact }) => {
+const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContact, isOwner }) => {
   const {
     id,
     name,
@@ -29,6 +32,14 @@ const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContac
           <h1 className="text-3xl font-bold text-navy">{name}</h1>
           <p className="text-lg text-navy-mid">{bio}</p>
         </div>
+        {isOwner && (
+          <Link to={`/developers/${id}/edit`} className="ml-auto">
+            <Button variant="secondary" size="sm">
+              <PencilIcon className="h-4 w-4 mr-2" />
+              Edit Profile
+            </Button>
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">

@@ -7,7 +7,7 @@ export const useDeveloperProfile = (id: string) => {
     ['developerProfile', id],
     () => developerService.getDeveloperById(Number(id)),
     {
-      enabled: !!id, // Only run the query if the id is available
+      enabled: !!id && !isNaN(Number(id)), // Only run the query if the id is available and is a number
     }
   );
 };
