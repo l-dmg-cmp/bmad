@@ -68,6 +68,7 @@ C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\servi
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\NotificationSettingsDTO.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\RoleLevel.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\User.java
+C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\RoleLevelService.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\repository\ReferralRepository.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\ReferralService.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\SpecialtyController.java

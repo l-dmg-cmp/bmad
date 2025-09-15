@@ -94,6 +94,8 @@ public class AuthService {
 
     @Transactional
     public LoginResponse register(RegisterRequest registerRequest) {
+        org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(AuthService.class);
+        logger.info("Registering user with request: {}", registerRequest);
         // Validate password confirmation
         if (!registerRequest.getPassword().equals(registerRequest.getPasswordConfirmation())) {
             throw new IllegalArgumentException("Passwords do not match");

@@ -24,22 +24,29 @@ ROLE_LEVELS=(
     "Intern" "Junior" "Mid-Level" "Senior" "Lead" "Principal" "Architect" "Director"
 )
 
+# Fetch existing role levels to avoid creating duplicates
+EXISTING_ROLE_LEVELS=$(curl -s -X GET -H "Authorization: Bearer ${JWT_TOKEN}" http://localhost:8083/api/role-levels | jq -r '.[].name')
+
 for role_level in "${ROLE_LEVELS[@]}"
 do
-  # Construct the JSON payload
-  JSON_PAYLOAD=$(cat <<EOF
+  if echo "${EXISTING_ROLE_LEVELS}" | grep -q "^${role_level}$"; then
+    echo "Role level '${role_level}' already exists. Skipping."
+  else
+    # Construct the JSON payload
+    JSON_PAYLOAD=$(cat <<EOF
 {
   "name": "${role_level}"
 }
 EOF
 )
 
-  # Send the POST request using curl
-  echo "Creating role level: ${role_level}..."
-  curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer ${JWT_TOKEN}" -d "${JSON_PAYLOAD}" http://localhost:8083/api/role-levels
+    # Send the POST request using curl
+    echo "Creating role level: ${role_level}..."
+    curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer ${JWT_TOKEN}" -d "${JSON_PAYLOAD}" http://localhost:8083/api/role-levels
 
-  # Add a newline for better output readability
-  echo ""
+    # Add a newline for better output readability
+    echo ""
+  fi
 done
 
 echo "Finished seeding role level records."

@@ -163,4 +163,23 @@ public class RegisterRequest {
     public void setSpecialties(Set<String> specialties) {
         this.specialties = specialties;
     }
+    @Override
+    public String toString() {
+        return "RegisterRequest{" +
+                "email='" + email + '\'' +
+                ", password='[PROTECTED]'" +
+                ", passwordConfirmation='[PROTECTED]'" +
+                ", referralCode='" + referralCode + '\'' +
+                ", userType=" + userType +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", companyName='" + companyName + '\'' +
+                ", bio='" + bio + '\'' +
+                ", location='" + location + '\'' +
+                ", roleLevel='" + roleLevel + '\'' +
+                ", roleType='" + roleType + '\'' +
+                ", searchStatus=" + searchStatus +
+                ", specialties=" + specialties +
+                '}';
+    }
 }

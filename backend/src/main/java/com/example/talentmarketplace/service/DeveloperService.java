@@ -53,6 +53,9 @@ public class DeveloperService {
             List<String> specialties,
             String location
     ) {
+        org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(DeveloperService.class);
+        logger.info("Searching developers with criteria: query={}, roleLevels={}, roleTypes={}, specialties={}, location={}",
+                query, roleLevels, roleTypes, specialties, location);
         Specification<Developer> spec = DeveloperSpecification.getDevelopersByCriteria(
                 query,
                 roleLevels,
@@ -132,7 +135,9 @@ public class DeveloperService {
     public void createDeveloperProfile(User user, RegisterRequest request) {
         Developer developer = new Developer();
         developer.setUser(user);
-        developer.setName(request.getFirstName() + " " + request.getLastName());
+        String firstName = request.getFirstName() != null ? request.getFirstName() : "";
+        String lastName = request.getLastName() != null ? request.getLastName() : "";
+        developer.setName((firstName + " " + lastName).trim());
         developer.setBio(request.getBio());
         developer.setLocation(request.getLocation());
         developer.setSearchStatus(request.getSearchStatus());

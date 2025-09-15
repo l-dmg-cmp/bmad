@@ -1,8 +1,7 @@
 package com.example.talentmarketplace.controller;
 
 import com.example.talentmarketplace.entity.RoleLevel;
-import com.example.talentmarketplace.entity.RoleLevel;
-import com.example.talentmarketplace.repository.RoleLevelRepository;
+import com.example.talentmarketplace.service.RoleLevelService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -15,19 +14,25 @@ import java.util.List;
 @RequestMapping("/api/role-levels")
 public class RoleLevelController {
 
-    @Autowired
-    private RoleLevelRepository roleLevelRepository;
+    private final RoleLevelService roleLevelService;
+
+    public RoleLevelController(RoleLevelService roleLevelService) {
+        this.roleLevelService = roleLevelService;
+    }
 
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<RoleLevel> createRoleLevel(@Valid @RequestBody RoleLevel roleLevel) {
-        RoleLevel savedRoleLevel = roleLevelRepository.save(roleLevel);
-        return ResponseEntity.ok(savedRoleLevel);
+    public ResponseEntity<?> createRoleLevel(@Valid @RequestBody RoleLevel roleLevel) {
+        try {
+            RoleLevel savedRoleLevel = roleLevelService.createRoleLevel(roleLevel);
+            return ResponseEntity.ok(savedRoleLevel);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @GetMapping
     public List<RoleLevel> getAllRoleLevels() {
-        List<RoleLevel> roleLevels = roleLevelRepository.findAll();
-        return roleLevelRepository.findAll();
+        return roleLevelService.getAllRoleLevels();
     }
 }

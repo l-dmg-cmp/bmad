@@ -20,13 +20,15 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
   const { data: roleLevelsData } = useRoleLevels();
   const { data: roleTypesData } = useRoleTypes();
 
- const [filters, setFilters] = useState<SearchFilters>({
+ const initialFilters: SearchFilters = {
    roleLevels: [],
    roleTypes: [],
    specialties: [],
    location: '',
    query: '',
- });
+ };
+
+ const [filters, setFilters] = useState<SearchFilters>(initialFilters);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -50,6 +52,11 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch(filters);
+  };
+
+  const handleClear = () => {
+    setFilters(initialFilters);
+    onSearch(initialFilters);
   };
 
   return (
@@ -131,9 +138,14 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           placeholder="e.g., New York, USA"
         />
       </div>
-      <Button type="submit" variant="primary" isLoading={isLoading} className="w-full">
-        Search
-      </Button>
+      <div className="flex space-x-2">
+        <Button type="submit" variant="primary" isLoading={isLoading} className="w-full">
+          Search
+        </Button>
+        <Button type="button" variant="secondary" onClick={handleClear} className="w-full">
+          Clear
+        </Button>
+      </div>
     </form>
   );
 };
