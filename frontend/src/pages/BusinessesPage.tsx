@@ -76,7 +76,7 @@ const BusinessesPage: React.FC = () => {
                 ? 'Loading more...'
                 : hasNextPage
                 ? 'Load More'
-                : 'Nothing more to load'}
+                : ' '}
             </button>
           </div>
         </div>
