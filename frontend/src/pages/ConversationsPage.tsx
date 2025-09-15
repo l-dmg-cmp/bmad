@@ -55,7 +55,7 @@ const ConversationsPage: React.FC = () => {
         </div>
         <div className="md:col-span-2">
           {selectedConversationId ? (
-            <MessageThread conversationId={selectedConversationId} />
+            <MessageThread conversationId={String(selectedConversationId)} />
           ) : (
             <div className="flex items-center justify-center h-full">
               <p className="text-gray-500">Select a conversation to start chatting</p>

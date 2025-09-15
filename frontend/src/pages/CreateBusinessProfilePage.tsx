@@ -1,28 +1,40 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useCreateBusinessProfile, BusinessProfile } from '../api/business';
-import BusinessProfileForm from '../components/organisms/BusinessProfileForm';
+import { useForm, SubmitHandler } from 'react-hook-form';
+import { useCreateBusiness } from '../hooks/useBusiness';
+import { CreateBusinessData } from '../api/services/businessService';
 
 const CreateBusinessProfilePage: React.FC = () => {
-  const navigate = useNavigate();
-  const { mutate, isLoading } = useCreateBusinessProfile();
+  const { register, handleSubmit, formState: { errors } } = useForm<CreateBusinessData>();
+  const createBusiness = useCreateBusiness();
 
-  const handleSubmit = (data: Omit<BusinessProfile, 'id'>) => {
-    mutate(data, {
-      onSuccess: (newProfile) => {
-        navigate(`/business/${newProfile.id}`);
-      },
-      onError: (error) => {
-        // Handle error, e.g., show a toast notification
-        console.error('Failed to create profile:', error);
-      },
-    });
+  const onSubmit: SubmitHandler<CreateBusinessData> = data => {
+    createBusiness.mutate(data);
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Create Business Profile</h1>
-      <BusinessProfileForm onSubmit={handleSubmit} isSubmitting={isLoading} />
+    <div>
+      <h1>Create Business Profile</h1>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div>
+          <label htmlFor="name">Name</label>
+          <input id="name" {...register('name', { required: 'Name is required' })} />
+          {errors.name && <span>{errors.name.message}</span>}
+        </div>
+        <div>
+          <label htmlFor="bio">Bio</label>
+          <textarea id="bio" {...register('bio', { required: 'Bio is required' })} />
+          {errors.bio && <span>{errors.bio.message}</span>}
+        </div>
+        <div>
+          <label htmlFor="location">Location</label>
+          <input id="location" {...register('location', { required: 'Location is required' })} />
+          {errors.location && <span>{errors.location.message}</span>}
+        </div>
+        <button type="submit" disabled={createBusiness.isLoading}>
+          {createBusiness.isLoading ? 'Creating...' : 'Create Profile'}
+        </button>
+        {createBusiness.isError && <div>Error creating profile</div>}
+      </form>
     </div>
   );
 };

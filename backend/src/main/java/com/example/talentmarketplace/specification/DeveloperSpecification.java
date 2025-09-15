@@ -13,13 +13,23 @@ import java.util.List;
 public class DeveloperSpecification {
 
     public static Specification<Developer> getDevelopersByCriteria(
+            String query,
             List<String> roleLevels,
             List<String> roleTypes,
             List<String> specialties,
             String location
     ) {
-        return (root, query, criteriaBuilder) -> {
+        return (root, criteriaQuery, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            // Filter by Query
+            if (query != null && !query.isEmpty()) {
+                String likePattern = "%" + query.toLowerCase() + "%";
+                predicates.add(criteriaBuilder.or(
+                        criteriaBuilder.like(criteriaBuilder.lower(root.get("hero")), likePattern),
+                        criteriaBuilder.like(criteriaBuilder.lower(root.get("bio")), likePattern)
+                ));
+            }
 
             // Filter by Role Level
             if (roleLevels != null && !roleLevels.isEmpty()) {

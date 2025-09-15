@@ -48,6 +48,7 @@ const LoginPage: React.FC = () => {
       }
     },
     onError: (error) => {
+      console.log('Login error:', error);
       if (error instanceof AxiosError && error.response?.status === 401) {
         setLoginError('Invalid username or password');
       } else {

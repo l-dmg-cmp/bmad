@@ -4,7 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button, Input } from '../components/atoms';
-import { useDeveloper, useUpdateDeveloper } from '../hooks/useDeveloper';
+import { useDeveloperProfile as useDeveloper } from '../hooks/useDeveloperProfile';
+import { useUpdateDeveloper } from '../hooks/useDeveloper';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -20,7 +21,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 const DeveloperProfileEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: developer, isLoading, error } = useDeveloper(id);
+  const { data: developer, isLoading, error } = useDeveloper(id!);
   const updateDeveloper = useUpdateDeveloper();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -42,7 +43,7 @@ const DeveloperProfileEditPage: React.FC = () => {
         location: developer.location || '',
         availability: developer.availability || 'available',
         rate: developer.rate || '',
-        skills: developer.skills?.join(', ') || '',
+        skills: developer.specialties?.join(', ') || '',
       });
     }
   }, [developer, reset]);

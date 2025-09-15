@@ -8,7 +8,7 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { user } = useSessionStore();
+  useSessionStore();
   usePushNotifications();
 
   return (

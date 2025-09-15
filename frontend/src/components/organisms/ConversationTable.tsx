@@ -1,5 +1,5 @@
 import React from 'react';
-import { Conversation } from '../../types/conversation';
+import { Conversation } from '../../types';
 
 interface ConversationTableProps {
   conversations: Conversation[];
@@ -18,8 +18,8 @@ const ConversationTable: React.FC<ConversationTableProps> = ({ conversations }) 
       <tbody>
         {conversations.map((conversation) => (
           <tr key={conversation.id}>
-            <td className="py-2 px-4 border-b">{conversation.developer.username}</td>
-            <td className="py-2 px-4 border-b">{conversation.business.username}</td>
+            <td className="py-2 px-4 border-b">{conversation.developer.name}</td>
+            <td className="py-2 px-4 border-b">{conversation.business.name}</td>
             <td className="py-2 px-4 border-b">{new Date(conversation.createdAt).toLocaleDateString()}</td>
           </tr>
         ))}

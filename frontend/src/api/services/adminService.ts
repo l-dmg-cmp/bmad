@@ -1,9 +1,5 @@
 import apiClient from '../apiClient';
-import { Page, Pageable } from '../../types/page';
-import { User } from '../../types/user';
-import { Specialty } from '../../types/specialty';
-import { Conversation } from '../../types/conversation';
-import { Referral } from '../../types/referral';
+import { Page, Pageable, User, Specialty, Conversation, Referral } from '../../types';
 
 export interface SystemStats {
   totalUsers: number;

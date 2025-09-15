@@ -2,6 +2,7 @@ package com.example.talentmarketplace.service;
 
 import com.example.talentmarketplace.dto.CreateDeveloperDTO;
 import com.example.talentmarketplace.dto.DeveloperDTO;
+import com.example.talentmarketplace.dto.RegisterRequest;
 import com.example.talentmarketplace.dto.UpdateDeveloperDTO;
 import com.example.talentmarketplace.entity.Developer;
 import com.example.talentmarketplace.entity.SearchStatus;
@@ -45,22 +46,21 @@ public class DeveloperService {
         this.roleTypeRepository = roleTypeRepository;
     }
 
-    public List<DeveloperDTO> getAllDevelopers() {
-        // Only return visible developers (exclude INVISIBLE status)
-        return developerRepository.findBySearchStatusNot(SearchStatus.INVISIBLE).stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-    }
-
-    public List<DeveloperDTO> getDevelopersByCriteria(List<String> roleLevels, List<String> roleTypes, List<String> specialties, String location) {
-        Specification<Developer> spec = DeveloperSpecification.getDevelopersByCriteria(roleLevels, roleTypes, specialties, location);
+    public List<DeveloperDTO> searchDevelopers(
+            String query,
+            List<String> roleLevels,
+            List<String> roleTypes,
+            List<String> specialties,
+            String location
+    ) {
+        Specification<Developer> spec = DeveloperSpecification.getDevelopersByCriteria(
+                query,
+                roleLevels,
+                roleTypes,
+                specialties,
+                location
+        );
         return developerRepository.findAll(spec).stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-    }
-
-    public List<DeveloperDTO> searchDevelopers(String query) {
-        return developerRepository.searchByHeroAndBio(query).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -73,6 +73,8 @@ public class DeveloperService {
 
     @Transactional
     public DeveloperDTO createDeveloper(CreateDeveloperDTO createDeveloperDTO) {
+        org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(DeveloperService.class);
+        logger.info("Attempting to create developer with DTO: {}", createDeveloperDTO);
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         String username;
 
@@ -127,6 +129,15 @@ public class DeveloperService {
     }
 
     @Transactional
+    public void createDeveloperProfile(User user, RegisterRequest request) {
+        Developer developer = new Developer();
+        developer.setUser(user);
+        developer.setName(request.getFirstName() + " " + request.getLastName());
+        developer.setSearchStatus(SearchStatus.ACTIVELY_LOOKING);
+        developerRepository.save(developer);
+    }
+
+    @Transactional
     public DeveloperDTO updateDeveloper(Long id, UpdateDeveloperDTO updateDeveloperDTO) {
         Developer developer = developerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Developer not found with id: " + id));
@@ -165,7 +176,7 @@ public class DeveloperService {
         Developer updatedDeveloper = developerRepository.save(developer);
         return convertToDTO(updatedDeveloper);
     }
-@Transactional
+    @Transactional
     public void invisiblizeDeveloperProfile(Long id) {
         Developer developer = developerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Developer not found with id: " + id));

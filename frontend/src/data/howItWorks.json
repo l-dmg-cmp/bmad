@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "title": "Developers Create Profiles",
+    "description": "Showcase their skills"
+  },
+  {
+    "id": 2,
+    "title": "Companies Discover Talent",
+    "description": "Search and filter profiles"
+  },
+  {
+    "id": 3,
+    "title": "Connections Happen",
+    "description": "Direct conversations for opportunities"
+  }
+]

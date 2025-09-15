@@ -2,10 +2,22 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useDeveloperProfile } from '../hooks/useDeveloperProfile';
 import DeveloperProfile from '../components/organisms/DeveloperProfile';
+import { useSessionStore } from '../store/useSessionStore';
+import { useCreateConversation } from '../hooks/useConversation';
+import Button from '../components/atoms/Button';
+import { getErrorMessage } from '../utils/getErrorMessage';
 
 const DeveloperProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { data: profile, isLoading, error } = useDeveloperProfile(id!);
+  const { user } = useSessionStore();
+  const { mutate: createConversation, isLoading: isCreating, error: createError } = useCreateConversation();
+
+  const handleStartConversation = () => {
+    if (id) {
+      createConversation(id);
+    }
+  };
 
   if (!id) {
     return <div className="p-8">No profile ID provided</div>;
@@ -25,7 +37,24 @@ const DeveloperProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <DeveloperProfile developer={profile} />
+      {profile && <DeveloperProfile developer={profile} />}
+      {/*// TODO: Fix user type, should be user.role === 'business'*/}
+      {(user as any)?.role === 'business' && (
+        <div className="mt-8">
+          <Button
+            onClick={handleStartConversation}
+            isLoading={isCreating}
+            disabled={isCreating}
+          >
+            Start Conversation
+          </Button>
+          {createError && (
+            <p className="mt-2 text-sm text-red-600">
+              <span>{getErrorMessage(createError)}</span>
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 };

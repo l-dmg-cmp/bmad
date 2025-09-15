@@ -2,6 +2,7 @@ package com.example.talentmarketplace.service;
 
 import com.example.talentmarketplace.dto.BusinessDTO;
 import com.example.talentmarketplace.dto.CreateBusinessDTO;
+import com.example.talentmarketplace.dto.RegisterRequest;
 import com.example.talentmarketplace.dto.UpdateBusinessDTO;
 import com.example.talentmarketplace.entity.Business;
 import com.example.talentmarketplace.entity.User;
@@ -56,6 +57,14 @@ public class BusinessService {
     }
 
     @Transactional
+    public void createBusinessProfile(User user, RegisterRequest request) {
+        Business business = new Business();
+        business.setUser(user);
+        business.setName(request.getCompanyName());
+        businessRepository.save(business);
+    }
+
+    @Transactional
     public BusinessDTO updateBusiness(Long id, UpdateBusinessDTO updateBusinessDTO) {
         Business business = businessRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Business not found with id: " + id));
@@ -89,7 +98,8 @@ public class BusinessService {
 
     public Page<BusinessDTO> searchBusinesses(String name, String industry, Pageable pageable) {
         Specification<Business> spec = Specification.where(BusinessSpecification.nameContains(name))
-                .and(BusinessSpecification.industryContains(industry));
+                .and(BusinessSpecification.industryContains(industry))
+                .and(BusinessSpecification.isVisible());
 
         return businessRepository.findAll(spec, pageable).map(this::convertToDTO);
     }

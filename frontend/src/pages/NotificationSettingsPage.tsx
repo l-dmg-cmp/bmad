@@ -1,31 +1,45 @@
-import React from 'react';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { getNotificationSettings, updateNotificationSettings } from '../api/services/notificationService';
-import { NotificationSettings } from '../types/notificationSettings';
+import React, { useEffect, useState } from 'react';
+import { useNotificationSettings } from '../hooks/useNotificationSettings';
+import { NotificationSettings } from '../types';
+import { toast } from 'react-toastify';
 
 const NotificationSettingsPage: React.FC = () => {
-  const queryClient = useQueryClient();
+  const { settings, loading, error, fetchSettings, updateSettings } = useNotificationSettings();
+  const [localSettings, setLocalSettings] = useState<NotificationSettings | null>(null);
 
-  const { data, isLoading, isError } = useQuery<NotificationSettings>('notificationSettings', getNotificationSettings);
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
 
-  const mutation = useMutation(updateNotificationSettings, {
-    onSuccess: () => {
-      queryClient.invalidateQueries('notificationSettings');
-    },
-  });
+  useEffect(() => {
+    if (settings) {
+      setLocalSettings(settings);
+    }
+  }, [settings]);
 
   const handleToggle = (setting: keyof NotificationSettings) => {
-    if (data) {
-      mutation.mutate({ ...data, [setting]: !data[setting] });
+    if (localSettings) {
+      setLocalSettings({ ...localSettings, [setting]: !localSettings[setting] });
     }
   };
 
-  if (isLoading) {
+  const handleSave = async () => {
+    if (localSettings) {
+      try {
+        await updateSettings(localSettings);
+        toast.success('Settings updated successfully!');
+      } catch (err) {
+        toast.error('Failed to update settings.');
+      }
+    }
+  };
+
+  if (loading && !localSettings) {
     return <div>Loading...</div>;
   }
 
-  if (isError) {
-    return <div>Error fetching settings</div>;
+  if (error) {
+    return <div>{error}</div>;
   }
 
   return (
@@ -35,7 +49,7 @@ const NotificationSettingsPage: React.FC = () => {
         <label>
           <input
             type="checkbox"
-            checked={data?.newMessages || false}
+            checked={localSettings?.newMessages || false}
             onChange={() => handleToggle('newMessages')}
           />
           New Messages
@@ -45,12 +59,15 @@ const NotificationSettingsPage: React.FC = () => {
         <label>
           <input
             type="checkbox"
-            checked={data?.hiringRequests || false}
+            checked={localSettings?.hiringRequests || false}
             onChange={() => handleToggle('hiringRequests')}
           />
           Hiring Requests
         </label>
       </div>
+      <button onClick={handleSave} disabled={loading}>
+        {loading ? 'Saving...' : 'Save'}
+      </button>
     </div>
   );
 };

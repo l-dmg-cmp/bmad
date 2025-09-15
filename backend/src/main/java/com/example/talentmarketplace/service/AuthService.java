@@ -36,6 +36,12 @@ public class AuthService {
     @Autowired
     private TokenBlacklistService tokenBlacklistService;
 
+    @Autowired
+    private DeveloperService developerService;
+
+    @Autowired
+    private BusinessService businessService;
+
     public LoginResponse login(LoginRequest loginRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -106,21 +112,27 @@ public class AuthService {
             user.setReferralCode(generateReferralCode());
         }
 
-        User savedUser = userRepository.save(user);
+        userRepository.save(user);
+
+        if (user.getUserType() == com.example.talentmarketplace.entity.UserType.DEVELOPER) {
+            developerService.createDeveloperProfile(user, registerRequest);
+        } else if (user.getUserType() == com.example.talentmarketplace.entity.UserType.BUSINESS) {
+            businessService.createBusinessProfile(user, registerRequest);
+        }
 
         // Generate JWT token
         String token = jwtTokenUtil.generateToken(
-                savedUser.getEmail(),
-                savedUser.getId(),
-                savedUser.isAdmin()
+                user.getEmail(),
+                user.getId(),
+                user.isAdmin()
         );
 
         return new LoginResponse(
                 token,
-                savedUser.getId(),
-                savedUser.getEmail(),
-                savedUser.getUserType().name().toLowerCase(),
-                savedUser.isSuspended()
+                user.getId(),
+                user.getEmail(),
+                user.getUserType().name().toLowerCase(),
+                user.isSuspended()
         );
     }
 

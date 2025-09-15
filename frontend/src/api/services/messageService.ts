@@ -7,6 +7,9 @@ interface CreateMessagePayload {
 }
 
 export const messageService = {
+  getMessagesByConversation: (conversationId: string) => {
+    return apiClient.get<Message[]>(`/api/messages/conversation/${conversationId}`);
+  },
   createMessage: (payload: CreateMessagePayload) => {
     return apiClient.post<Message>('/api/messages', payload);
   },

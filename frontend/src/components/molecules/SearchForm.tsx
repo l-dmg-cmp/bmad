@@ -6,20 +6,22 @@ export interface SearchFilters {
   roleTypes: string[];
   specialties: string[];
   location: string;
+  query: string;
 }
 
 export interface SearchFormProps {
-  onSearch: (filters: SearchFilters) => void;
-  isLoading?: boolean;
+ onSearch: (filters: SearchFilters) => void;
+ isLoading?: boolean;
 }
 
 const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
-  const [filters, setFilters] = useState<SearchFilters>({
-    roleLevels: [],
-    roleTypes: [],
-    specialties: [],
-    location: '',
-  });
+ const [filters, setFilters] = useState<SearchFilters>({
+   roleLevels: [],
+   roleTypes: [],
+   specialties: [],
+   location: '',
+   query: '',
+ });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -47,6 +49,16 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Input
+          label="Search"
+          id="query"
+          name="query"
+          value={filters.query}
+          onChange={handleInputChange}
+          placeholder="e.g., Ruby on Rails"
+        />
+      </div>
       <div>
         <label htmlFor="roleLevels" className="block text-sm font-medium text-gray-700">
           Role Levels

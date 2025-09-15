@@ -1,7 +1,7 @@
 import React from 'react';
 import { MapPinIcon, BriefcaseIcon, CurrencyDollarIcon } from '@heroicons/react/24/outline';
 import { Avatar, Badge, Button } from '../atoms';
-import { Developer } from '@/types';
+import { Developer } from '../../types';
 
 export interface DeveloperProfileProps {
   developer: Developer;

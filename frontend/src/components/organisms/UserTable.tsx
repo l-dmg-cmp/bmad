@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminService } from '../../api/services/adminService';
 import { useSessionStore } from '../../store/useSessionStore';
-import { User } from '../../types/user';
+import { User } from '../../types';
 import UserStatsModal from './UserStatsModal';
 
 interface UserTableProps {
@@ -55,10 +55,10 @@ const UserTable: React.FC<UserTableProps> = ({ users, refetch }) => {
         <thead>
           <tr>
             <th className="py-2 px-4 border-b">ID</th>
-            <th className="py-2 px-4 border-b">Username</th>
+            <th className="py-2 px-4 border-b">Name</th>
             <th className="py-2 px-4 border-b">Email</th>
-            <th className="py-2 px-4 border-b">Roles</th>
-            <th className="py-2 px-4 border-b">Created At</th>
+            <th className="py-2 px-4 border-b">Role</th>
+            <th className="py-2 px-4 border-b">Avatar</th>
             <th className="py-2 px-4 border-b">Actions</th>
           </tr>
         </thead>
@@ -66,10 +66,10 @@ const UserTable: React.FC<UserTableProps> = ({ users, refetch }) => {
           {users.map((user) => (
             <tr key={user.id}>
               <td className="py-2 px-4 border-b">{user.id}</td>
-              <td className="py-2 px-4 border-b">{user.username}</td>
+              <td className="py-2 px-4 border-b">{user.name}</td>
               <td className="py-2 px-4 border-b">{user.email}</td>
-              <td className="py-2 px-4 border-b">{user.roles.join(', ')}</td>
-              <td className="py-2 px-4 border-b">{new Date(user.createdAt).toLocaleDateString()}</td>
+              <td className="py-2 px-4 border-b">{user.role}</td>
+              <td className="py-2 px-4 border-b">{user.avatarUrl ? 'Yes' : 'No'}</td>
               <td className="py-2 px-4 border-b">
                 <button
                   onClick={() => impersonateMutation.mutate(Number(user.id))}
@@ -78,13 +78,13 @@ const UserTable: React.FC<UserTableProps> = ({ users, refetch }) => {
                 >
                   Impersonate
                 </button>
-                {user.roles.includes('DEVELOPER') && (
+                {user.role === 'developer' && (
                   <button
                     onClick={() => invisiblizeDeveloperMutation.mutate(Number(user.id))}
                     className="ml-2 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
                     disabled={invisiblizeDeveloperMutation.isLoading}
                   >
-                    {user.invisible ? 'Make Visible' : 'Make Invisible'}
+                    Make Invisible
                   </button>
                 )}
                <button

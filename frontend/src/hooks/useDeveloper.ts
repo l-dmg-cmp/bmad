@@ -2,15 +2,17 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import { Developer } from '../components/molecules';
+import { developerService } from '../api/services/developerService';
 
 // Types for API requests
 export interface CreateDeveloperData {
   name: string;
   title: string;
+  bio: string;
   location: string;
   availability?: 'available' | 'busy' | 'unavailable';
   rate?: string;
-  skills: string[];
+  skills?: string[];
 }
 
 export interface UpdateDeveloperData {
@@ -27,7 +29,7 @@ export interface SearchFilters {
   roleTypes?: string[];
   specialties?: string[];
   location?: string;
-  query?: string;
+  query: string;
 }
 
 // Query keys
@@ -50,42 +52,23 @@ export const useDeveloper = (id?: string) => {
   });
 };
 
-// Hook to get all developers with optional filters
-export const useDevelopers = (filters: SearchFilters = {}) => {
-  return useQuery({
-    queryKey: developerKeys.list(filters),
-    queryFn: () => {
-      const params = new URLSearchParams();
-      
-      if (filters.roleLevels?.length) {
-        filters.roleLevels.forEach(level => params.append('roleLevels', level));
-      }
-      if (filters.roleTypes?.length) {
-        filters.roleTypes.forEach(type => params.append('roleTypes', type));
-      }
-      if (filters.specialties?.length) {
-        filters.specialties.forEach(specialty => params.append('specialties', specialty));
-      }
-      if (filters.location) {
-        params.append('location', filters.location);
-      }
-
-      const queryString = params.toString();
-      const url = queryString ? `/api/developers?${queryString}` : '/api/developers';
-      
-      return apiClient.get<Developer[]>(url);
-    },
-    select: (response) => response.data,
-  });
-};
-
 // Hook to search developers
-export const useSearchDevelopers = (query: string) => {
+export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
   return useQuery({
-    queryKey: developerKeys.search(query),
-    queryFn: () => apiClient.get<Developer[]>(`/api/developers/search?query=${encodeURIComponent(query)}`),
-    enabled: !!query && query.length > 0,
-    select: (response) => response.data,
+    queryKey: ['developers', filters, page],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          value.forEach((v) => params.append(key, v));
+        } else if (value) {
+          params.set(key, String(value));
+        }
+      });
+      params.set('page', String(page));
+      const response = await developerService.searchDevelopers(params);
+      return response.data;
+    },
   });
 };
 

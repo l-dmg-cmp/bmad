@@ -12,10 +12,10 @@ const EditBusinessProfilePage: React.FC = () => {
   const handleSubmit = (data: Omit<BusinessProfile, 'id'>) => {
     if (!profile) return;
     mutate({ ...data, id: profile.id }, {
-      onSuccess: (updatedProfile) => {
+      onSuccess: (updatedProfile: BusinessProfile) => {
         navigate(`/business/${updatedProfile.id}`);
       },
-      onError: (error) => {
+      onError: (error: Error) => {
         console.error('Failed to update profile:', error);
       },
     });

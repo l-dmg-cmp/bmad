@@ -1,5 +1,5 @@
 import React from 'react';
-import { Referral } from '../../types/referral';
+import { Referral } from '../../types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './../atoms/Table';
 
 interface ReferralTableProps {
@@ -19,8 +19,8 @@ const ReferralTable: React.FC<ReferralTableProps> = ({ referrals }) => {
       <TableBody>
         {referrals.map((referral) => (
           <TableRow key={referral.id}>
-            <TableCell>{referral.referrer.username}</TableCell>
-            <TableCell>{referral.referred.username}</TableCell>
+            <TableCell>{referral.referrer.name}</TableCell>
+            <TableCell>{referral.referred.name}</TableCell>
             <TableCell>{new Date(referral.createdAt).toLocaleDateString()}</TableCell>
           </TableRow>
         ))}

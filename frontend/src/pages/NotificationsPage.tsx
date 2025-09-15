@@ -1,47 +1,35 @@
-import React from 'react';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { getNotificationsByUserId, markNotificationAsRead } from '@/api/services/notificationService';
-import { useSessionStore } from '@/store/useSessionStore';
+import React, { useEffect } from 'react';
+import { useNotifications } from '../hooks/useNotifications';
+import { useSessionStore } from '../store/useSessionStore';
 
 const NotificationsPage: React.FC = () => {
-  const queryClient = useQueryClient();
   const { user } = useSessionStore();
+  // Assuming user.id is of type number. Adjust if necessary.
+  const { notifications, loading, error, fetchNotifications, markAsRead } = useNotifications(user!.id);
 
-  const { data: notifications, isLoading, isError } = useQuery(
-    ['notifications', user?.id],
-    () => getNotificationsByUserId(user!.id),
-    {
-      enabled: !!user,
+  useEffect(() => {
+    if (user) {
+      fetchNotifications();
     }
-  );
+  }, [user, fetchNotifications]);
 
-  const mutation = useMutation(markNotificationAsRead, {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['notifications', user?.id]);
-    },
-  });
-
-  const handleMarkAsRead = (notificationId: number) => {
-    mutation.mutate(notificationId);
-  };
-
-  if (isLoading) {
+  if (loading) {
     return <div>Loading...</div>;
   }
 
-  if (isError) {
-    return <div>Error fetching notifications</div>;
+  if (error) {
+    return <div>{error}</div>;
   }
 
   return (
     <div>
       <h1>Notifications</h1>
       <ul>
-        {notifications?.map((notification) => (
-          <li key={notification.id}>
+        {notifications.map((notification) => (
+          <li key={notification.id} style={{ textDecoration: notification.read ? 'line-through' : 'none' }}>
             {notification.message}
             {!notification.read && (
-              <button onClick={() => handleMarkAsRead(notification.id)}>
+              <button onClick={() => markAsRead(notification.id)}>
                 Mark as read
               </button>
             )}

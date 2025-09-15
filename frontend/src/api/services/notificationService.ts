@@ -1,6 +1,6 @@
 import apiClient from '../apiClient';
-import { NotificationSettings } from '@/types/notificationSettings';
-import { Notification } from '@/types/notification';
+import { Notification } from '../../types/notification';
+import { NotificationSettings } from '../../types/notificationSettings';
 
 export const getNotificationSettings = async (): Promise<NotificationSettings> => {
   const response = await apiClient.get<NotificationSettings>('/api/settings/notifications');

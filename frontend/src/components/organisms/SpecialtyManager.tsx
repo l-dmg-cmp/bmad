@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../api/services/adminService';
-import { Specialty } from '../../types/specialty';
+import { Specialty } from '../../types';
 
 const SpecialtyManager: React.FC = () => {
   const [specialties, setSpecialties] = useState<Specialty[]>([]);

@@ -1,38 +1,30 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { adminService } from '@/api/services/adminService';
-import UserTable from '@/components/organisms/UserTable';
-import SpecialtyManager from '@/components/organisms/SpecialtyManager';
-import { Pageable } from '@/types/page';
-import PaginationControls from '@/components/molecules/PaginationControls';
-import ConversationTable from '@/components/organisms/ConversationTable';
-import ReferralTable from '@/components/organisms/ReferralTable';
+import { useAdmin } from '../hooks/useAdmin';
+import UserTable from '../components/organisms/UserTable';
+import SpecialtyManager from '../components/organisms/SpecialtyManager';
+import PaginationControls from '../components/molecules/PaginationControls';
+import ConversationTable from '../components/organisms/ConversationTable';
+import ReferralTable from '../components/organisms/ReferralTable';
 
 const AdminDashboardPage: React.FC = () => {
-  const [usersPageable, setUsersPageable] = useState<Pageable>({ page: 0, size: 10 });
-  const [conversationsPageable, setConversationsPageable] = useState<Pageable>({ page: 0, size: 10 });
-  const [referralsPageable, setReferralsPageable] = useState<Pageable>({ page: 0, size: 10 });
   const [searchQuery, setSearchQuery] = useState('');
+  const {
+    usersPageable,
+    setUsersPageable,
+    conversationsPageable,
+    setConversationsPageable,
+    referralsPageable,
+    setReferralsPageable,
+    useStats,
+    useUsers,
+    useConversations,
+    useReferrals,
+  } = useAdmin();
 
-  const { data: stats, isLoading: isLoadingStats, error: errorStats } = useQuery({
-    queryKey: ['adminStats'],
-    queryFn: adminService.getSystemStats,
-  });
-
-  const { data: usersPage, isLoading: isLoadingUsers, error: errorUsers, refetch: refetchUsers } = useQuery({
-    queryKey: ['adminUsers', usersPageable],
-    queryFn: () => adminService.getAllUsers(usersPageable),
-  });
-
-  const { data: conversationsPage, isLoading: isLoadingConversations, error: errorConversations } = useQuery({
-    queryKey: ['adminConversations', conversationsPageable],
-    queryFn: () => adminService.getAllConversations(conversationsPageable),
-  });
-
-  const { data: referralsPage, isLoading: isLoadingReferrals, error: errorReferrals } = useQuery({
-    queryKey: ['adminReferrals', referralsPageable],
-    queryFn: () => adminService.getAllReferrals(referralsPageable),
-  });
+  const { data: stats, isLoading: isLoadingStats, error: errorStats } = useStats();
+  const { data: usersPage, isLoading: isLoadingUsers, error: errorUsers, refetch: refetchUsers } = useUsers();
+  const { data: conversationsPage, isLoading: isLoadingConversations, error: errorConversations } = useConversations();
+  const { data: referralsPage, isLoading: isLoadingReferrals, error: errorReferrals } = useReferrals();
 
   if (isLoadingStats || isLoadingUsers || isLoadingConversations || isLoadingReferrals) {
     return <div className="p-8">Loading admin dashboard...</div>;

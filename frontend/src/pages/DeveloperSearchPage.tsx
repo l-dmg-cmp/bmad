@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import apiClient from '../api/apiClient';
-import { DeveloperCard, SearchForm, Developer, SearchFilters } from '../components/molecules';
-import { Button, Pagination } from '../components/atoms';
+import { useSearchDevelopers } from '../hooks/useDeveloper';
+import { DeveloperCard, SearchForm, SearchFilters } from '../components/molecules';
+import { Pagination } from '../components/atoms';
 
 const DeveloperSearchPage: React.FC = () => {
   const [filters, setFilters] = useState<SearchFilters>({
@@ -10,28 +9,14 @@ const DeveloperSearchPage: React.FC = () => {
     roleTypes: [],
     specialties: [],
     location: '',
+    query: '',
   });
   const [currentPage, setCurrentPage] = useState(1);
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['developers', filters, currentPage],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      Object.entries(filters).forEach(([key, value]) => {
-        if (Array.isArray(value)) {
-          value.forEach((v) => params.append(key, v));
-        } else if (value) {
-          params.set(key, String(value));
-        }
-      });
-      params.set('page', String(currentPage));
-      const { data } = await apiClient.get<{ developers: Developer[], totalPages: number }>(`/api/developers?${params.toString()}`);
-      return data;
-    },
-    initialData: { developers: [], totalPages: 0 },
-  });
+  const { data, isLoading, error } = useSearchDevelopers(filters, currentPage);
 
   const handleSearch = (newFilters: SearchFilters) => {
     setFilters(newFilters);
+    setCurrentPage(1); // Reset to first page on new search
   };
 
   if (error) {

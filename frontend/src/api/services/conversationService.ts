@@ -8,4 +8,7 @@ export const conversationService = {
   getConversationMessages: (id: number) => {
     return apiClient.get<MessageDTO[]>(`/api/conversations/${id}/messages`);
   },
+  createConversation: (developerId: string) => {
+    return apiClient.post<Conversation>('/api/conversations', { developerId });
+  },
 };

@@ -1,48 +1,34 @@
 import React, { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import apiClient from '../../api/apiClient';
-import { Input } from '../atoms';
-import { Button } from '../atoms';
 
 interface MessageInputFormProps {
-  conversationId: number;
+  sendMessage: (message: string) => void;
 }
 
-const MessageInputForm: React.FC<MessageInputFormProps> = ({ conversationId }) => {
-  const [content, setContent] = useState('');
-  const queryClient = useQueryClient();
-
-  const mutation = useMutation({
-    mutationFn: (newMesage: { content: string; conversationId: number }) => {
-      return apiClient.post('/messages', newMesage);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['messages', conversationId] });
-      setContent('');
-    },
-  });
+const MessageInputForm: React.FC<MessageInputFormProps> = ({ sendMessage }) => {
+  const [message, setMessage] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (content.trim()) {
-      mutation.mutate({ content, conversationId });
+    if (message.trim()) {
+      sendMessage(message);
+      setMessage('');
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center mt-4">
-      <Input
-        label="Message"
-        type="text"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        placeholder="Type a message..."
-        className="flex-1"
-        labelClassName="sr-only"
-      />
-      <Button type="submit" className="ml-2" disabled={mutation.isPending}>
-        {mutation.isPending ? 'Sending...' : 'Send'}
-      </Button>
+    <form onSubmit={handleSubmit} className="mt-4">
+      <div className="flex">
+        <input
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="flex-1 p-2 border rounded-l-lg"
+          placeholder="Type a message..."
+        />
+        <button type="submit" className="px-4 py-2 bg-blue-500 text-white rounded-r-lg">
+          Send
+        </button>
+      </div>
     </form>
   );
 };

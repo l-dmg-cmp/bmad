@@ -8,7 +8,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { Avatar, Button } from '../atoms';
 import { useSessionStore } from '../../store/useSessionStore';
-import { User } from '../../types';
 
 export interface HeaderProps {
   notificationCount?: number;
@@ -25,7 +24,7 @@ const Header: React.FC<HeaderProps> = ({
 
   const handleLogout = async () => {
     await logout();
-    navigate('/');
+    navigate('/login');
   };
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
