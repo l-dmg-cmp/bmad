@@ -16,6 +16,9 @@ import com.example.talentmarketplace.repository.SpecialtyRepository;
 import com.example.talentmarketplace.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.example.talentmarketplace.specification.DeveloperSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -46,16 +49,17 @@ public class DeveloperService {
         this.roleTypeRepository = roleTypeRepository;
     }
 
-    public List<DeveloperDTO> searchDevelopers(
+    public Page<DeveloperDTO> searchDevelopers(
             String query,
             List<String> roleLevels,
             List<String> roleTypes,
             List<String> specialties,
-            String location
+            String location,
+            Pageable pageable
     ) {
         org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(DeveloperService.class);
-        logger.info("Searching developers with criteria: query={}, roleLevels={}, roleTypes={}, specialties={}, location={}",
-                query, roleLevels, roleTypes, specialties, location);
+        logger.info("Searching developers with criteria: query={}, roleLevels={}, roleTypes={}, specialties={}, location={}, pageable={}",
+                query, roleLevels, roleTypes, specialties, location, pageable);
         Specification<Developer> spec = DeveloperSpecification.getDevelopersByCriteria(
                 query,
                 roleLevels,
@@ -63,9 +67,8 @@ public class DeveloperService {
                 specialties,
                 location
         );
-        return developerRepository.findAll(spec).stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+        return developerRepository.findAll(spec, pageable)
+                .map(this::convertToDTO);
     }
 
     public DeveloperDTO getDeveloperById(Long id) {

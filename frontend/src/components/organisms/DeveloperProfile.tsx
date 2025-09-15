@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { MapPinIcon, BriefcaseIcon, CurrencyDollarIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { Avatar, Badge, Button } from '../atoms';
 import { useSessionStore } from '../../store/useSessionStore';
@@ -12,6 +12,7 @@ export interface DeveloperProfileProps {
 }
 
 const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContact, isOwner }) => {
+  const navigate = useNavigate();
   const {
     id,
     name,
@@ -26,20 +27,27 @@ const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContac
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-8">
-      <div className="flex items-center space-x-6 mb-6">
-        <Avatar src={profilePicture} alt={name} size="xl" />
-        <div>
-          <h1 className="text-3xl font-bold text-navy">{name}</h1>
-          <p className="text-lg text-navy-mid">{bio}</p>
+      <div className="flex justify-between items-start mb-6">
+        <div className="flex items-center space-x-6">
+          <Avatar src={profilePicture} alt={name} size="xl" />
+          <div>
+            <h1 className="text-3xl font-bold text-navy">{name}</h1>
+            <p className="text-lg text-navy-mid">{bio}</p>
+          </div>
         </div>
-        {isOwner && (
-          <Link to={`/developers/${id}/edit`} className="ml-auto">
-            <Button variant="secondary" size="sm">
-              <PencilIcon className="h-4 w-4 mr-2" />
-              Edit Profile
-            </Button>
-          </Link>
-        )}
+        <div className="flex items-center space-x-2">
+          {isOwner && (
+            <Link to={`/developers/${id}/edit`}>
+              <Button variant="secondary" size="sm">
+                <PencilIcon className="h-4 w-4 mr-2" />
+                Edit Profile
+              </Button>
+            </Link>
+          )}
+          <Button variant="secondary" size="sm" onClick={() => navigate(-1)}>
+            Back
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">

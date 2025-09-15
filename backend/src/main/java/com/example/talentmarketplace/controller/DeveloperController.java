@@ -6,6 +6,8 @@ import com.example.talentmarketplace.dto.UpdateDeveloperDTO;
 import com.example.talentmarketplace.service.DeveloperService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,14 +26,16 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public List<DeveloperDTO> searchDevelopers(
+    public Page<DeveloperDTO> searchDevelopers(
             @RequestParam(name = "query", required = false) String query,
             @RequestParam(required = false) List<String> roleLevels,
             @RequestParam(required = false) List<String> roleTypes,
             @RequestParam(required = false) List<String> specialties,
-            @RequestParam(required = false) String location
+            @RequestParam(required = false) String location,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size
     ) {
-        return developerService.searchDevelopers(query, roleLevels, roleTypes, specialties, location);
+        return developerService.searchDevelopers(query, roleLevels, roleTypes, specialties, location, PageRequest.of(page, size));
     }
 
     @GetMapping("/{id}")

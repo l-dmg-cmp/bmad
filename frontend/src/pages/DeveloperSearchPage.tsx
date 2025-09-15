@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Developer } from '../types';
+import { useNavigate } from 'react-router-dom';
 import { useSearchDevelopers } from '../hooks/useDeveloper';
 import { DeveloperCard, SearchForm, SearchFilters } from '../components/molecules';
-import { Pagination } from '../components/atoms';
+import { useInView } from 'react-intersection-observer';
 
 const DeveloperSearchPage: React.FC = () => {
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<SearchFilters>({
     roleLevels: [],
     roleTypes: [],
@@ -11,12 +14,28 @@ const DeveloperSearchPage: React.FC = () => {
     location: '',
     query: '',
   });
-  const [currentPage, setCurrentPage] = useState(1);
-  const { data, isLoading, error } = useSearchDevelopers(filters, currentPage);
+  const { ref, inView } = useInView();
+  const {
+    data,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+  } = useSearchDevelopers(filters);
 
   const handleSearch = (newFilters: SearchFilters) => {
     setFilters(newFilters);
-    setCurrentPage(1); // Reset to first page on new search
+  };
+
+  useEffect(() => {
+    if (inView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, fetchNextPage]);
+
+  const handleViewProfile = (developerId: number) => {
+    navigate(`/developers/${developerId}`);
   };
 
   if (error) {
@@ -38,9 +57,13 @@ const DeveloperSearchPage: React.FC = () => {
             <div>Loading...</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data && data.length > 0 ? (
-                data.map((developer) => (
-                  <DeveloperCard key={developer.id} developer={developer} />
+              {data && data.pages && data.pages[0].length > 0 ? (
+                data.pages.map((page, i) => (
+                  <React.Fragment key={i}>
+                    {page.map((developer: Developer) => (
+                      <DeveloperCard key={developer.id} developer={developer} onViewProfile={handleViewProfile} />
+                    ))}
+                  </React.Fragment>
                 ))
               ) : (
                 <div className="col-span-full text-center text-gray-500">
@@ -49,12 +72,18 @@ const DeveloperSearchPage: React.FC = () => {
               )}
             </div>
           )}
-          <div className="mt-8 flex justify-center">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={1}
-              onPageChange={setCurrentPage}
-            />
+          <div>
+            <button
+              ref={ref}
+              onClick={() => fetchNextPage()}
+              disabled={!hasNextPage || isFetchingNextPage}
+            >
+              {isFetchingNextPage
+                ? 'Loading more...'
+                : hasNextPage
+                ? 'Load More'
+                : 'Nothing more to load'}
+            </button>
           </div>
         </div>
       </div>

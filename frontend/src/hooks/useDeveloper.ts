@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import { Developer } from '../types';
@@ -53,10 +53,10 @@ export const useDeveloper = (id?: string) => {
 };
 
 // Hook to search developers
-export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
-  return useQuery({
-    queryKey: ['developers', filters, page],
-    queryFn: async () => {
+export const useSearchDevelopers = (filters: SearchFilters) => {
+  return useInfiniteQuery({
+    queryKey: ['developers', filters],
+    queryFn: async ({ pageParam = 1 }) => {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
         if (Array.isArray(value)) {
@@ -65,10 +65,17 @@ export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
           params.set(key, String(value));
         }
       });
-      params.set('page', String(page));
+      params.set('page', String(pageParam - 1));
       const response = await developerService.searchDevelopers(params);
       return response.data;
     },
+    getNextPageParam: (lastPage: any, allPages) => {
+      return lastPage.last ? undefined : allPages.length + 1;
+    },
+    select: (data) => ({
+      pages: data.pages.map((page: any) => page.content),
+      pageParams: data.pageParams,
+    }),
   });
 };
 
