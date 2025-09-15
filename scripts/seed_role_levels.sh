@@ -10,7 +10,7 @@ echo "Starting to seed role level data..."
 
 # Get the JWT token for an admin user
 # Replace with the actual credentials and login endpoint if different
-JWT_TOKEN=$(curl -X POST -H "Content-Type: application/json" -d '{"email": "admin@talent.com", "password": "password"}' http://localhost:8083/api/auth/login | sed -n 's/.*"jwt":"\([^"]*\)".*/\1/p')
+JWT_TOKEN=$(curl -s -X POST -H "Content-Type: application/json" -d '{"email": "admin@talent.com", "password": "password"}' http://localhost:8083/api/auth/login | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
 
 if [ -z "$JWT_TOKEN" ]; then
     echo "Failed to get JWT token. Exiting."

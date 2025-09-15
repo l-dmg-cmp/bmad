@@ -18,7 +18,7 @@ public class SpecialtyController {
     private SpecialtyRepository specialtyRepository;
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Specialty> createSpecialty(@Valid @RequestBody Specialty specialty) {
         Specialty savedSpecialty = specialtyRepository.save(specialty);
         return ResponseEntity.ok(savedSpecialty);

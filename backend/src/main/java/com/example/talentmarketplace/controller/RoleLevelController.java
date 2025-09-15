@@ -19,7 +19,7 @@ public class RoleLevelController {
     private RoleLevelRepository roleLevelRepository;
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoleLevel> createRoleLevel(@Valid @RequestBody RoleLevel roleLevel) {
         RoleLevel savedRoleLevel = roleLevelRepository.save(roleLevel);
         return ResponseEntity.ok(savedRoleLevel);
@@ -27,6 +27,7 @@ public class RoleLevelController {
 
     @GetMapping
     public List<RoleLevel> getAllRoleLevels() {
+        List<RoleLevel> roleLevels = roleLevelRepository.findAll();
         return roleLevelRepository.findAll();
     }
 }
