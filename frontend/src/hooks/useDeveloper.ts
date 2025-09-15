@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
-import { Developer } from '../components/molecules';
+import { Developer } from '../types';
 import { developerService } from '../api/services/developerService';
 
 // Types for API requests
@@ -57,6 +57,10 @@ export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
   return useQuery({
     queryKey: ['developers', filters, page],
     queryFn: async () => {
+      console.log('=== useSearchDevelopers Debug ===');
+      console.log('Input filters:', filters);
+      console.log('Input page:', page);
+      
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
         if (Array.isArray(value)) {
@@ -66,8 +70,21 @@ export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
         }
       });
       params.set('page', String(page));
-      const response = await developerService.searchDevelopers(params);
-      return response.data;
+      
+      console.log('URLSearchParams:', params.toString());
+      
+      try {
+        const response = await developerService.searchDevelopers(params);
+        console.log('API Response:', response);
+        console.log('Response data:', response.data);
+        console.log('Response data type:', typeof response.data);
+        console.log('=== End useSearchDevelopers Debug ===');
+        
+        return response.data;
+      } catch (error) {
+        console.error('API Error in useSearchDevelopers:', error);
+        throw error;
+      }
     },
   });
 };

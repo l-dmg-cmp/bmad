@@ -22,4 +22,8 @@ public class CreateDeveloperDTO {
     private String profilePicture;
 
     private Set<String> specialties;
+
+    private String roleLevel;
+
+    private String roleType;
 }

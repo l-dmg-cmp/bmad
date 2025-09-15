@@ -35,10 +35,12 @@ public class Developer {
     @Enumerated(EnumType.STRING)
     private SearchStatus searchStatus;
 
-    @OneToOne(mappedBy = "developer", cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "role_level_id")
     private RoleLevel roleLevel;
 
-    @OneToOne(mappedBy = "developer", cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "role_type_id")
     private RoleType roleType;
 
     @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })

@@ -1,17 +1,7 @@
 import React from 'react';
 import { MapPinIcon } from '@heroicons/react/24/outline';
 import { Avatar, Badge, Button } from '../atoms';
-
-export interface Developer {
-  id: number;
-  name: string;
-  title: string;
-  avatarUrl?: string;
-  specialties: string[];
-  location: string;
-  availability?: 'available' | 'busy' | 'unavailable';
-  rate?: string;
-}
+import { Developer } from '../../types';
 
 export interface DeveloperCardProps {
   developer: Developer;
@@ -26,7 +16,7 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
   onContact,
   className,
 }) => {
-  const { id, name, title, avatarUrl, specialties, location, availability, rate } = developer;
+  const { id, name, title, profilePicture, specialties, location, availability, rate } = developer;
 
   const getAvailabilityVariant = (status?: string) => {
     switch (status) {
@@ -61,7 +51,7 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
       {/* Header */}
       <div className="flex items-start space-x-4 mb-4">
         <Avatar
-          src={avatarUrl}
+          src={profilePicture}
           alt={name}
           size="lg"
         />

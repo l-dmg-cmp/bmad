@@ -4,6 +4,7 @@ import com.example.talentmarketplace.dto.LoginRequest;
 import com.example.talentmarketplace.dto.LoginResponse;
 import com.example.talentmarketplace.dto.RegisterRequest;
 import com.example.talentmarketplace.entity.User;
+import com.example.talentmarketplace.exception.UserAlreadyExistsException;
 import com.example.talentmarketplace.repository.UserRepository;
 import com.example.talentmarketplace.security.JwtTokenUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,7 +88,7 @@ public class AuthService {
         // Check if user already exists
         Optional<User> existingUser = userRepository.findByEmail(registerRequest.getEmail());
         if (existingUser.isPresent()) {
-            throw new IllegalArgumentException("User with this email already exists");
+            throw new UserAlreadyExistsException("User with this email already exists");
         }
 
         // Create new user

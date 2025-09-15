@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSpecialties, useRoleLevels, useRoleTypes } from '../../hooks/useMarketData';
 import { Button, Input } from '../atoms';
 
 export interface SearchFilters {
@@ -15,6 +16,10 @@ export interface SearchFormProps {
 }
 
 const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
+  const { data: specialtiesData } = useSpecialties();
+  const { data: roleLevelsData } = useRoleLevels();
+  const { data: roleTypesData } = useRoleTypes();
+
  const [filters, setFilters] = useState<SearchFilters>({
    roleLevels: [],
    roleTypes: [],
@@ -71,7 +76,11 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           onChange={handleMultiSelectChange}
           className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
-          {/* Add options for role levels here */}
+          {roleLevelsData?.map((roleLevel) => (
+            <option key={roleLevel.id} value={roleLevel.name}>
+              {roleLevel.name}
+            </option>
+          ))}
         </select>
       </div>
       <div>
@@ -86,7 +95,11 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           onChange={handleMultiSelectChange}
           className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
-          {/* Add options for role types here */}
+          {roleTypesData?.map((roleType) => (
+            <option key={roleType.id} value={roleType.name}>
+              {roleType.name}
+            </option>
+          ))}
         </select>
       </div>
       <div>
@@ -101,7 +114,11 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch, isLoading }) => {
           onChange={handleMultiSelectChange}
           className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
         >
-          {/* Add options for specialties here */}
+          {specialtiesData?.map((specialty) => (
+            <option key={specialty.id} value={specialty.name}>
+              {specialty.name}
+            </option>
+          ))}
         </select>
       </div>
       <div>

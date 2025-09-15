@@ -115,15 +115,15 @@ public class DeveloperService {
         Developer savedDeveloper = developerRepository.save(developer);
 
         // Create RoleLevel and RoleType
-        RoleLevel roleLevel = new RoleLevel();
-        roleLevel.setDeveloper(savedDeveloper);
-        roleLevel.setJunior(true);
-        roleLevelRepository.save(roleLevel);
+        if (createDeveloperDTO.getRoleLevel() != null) {
+            roleLevelRepository.findByName(createDeveloperDTO.getRoleLevel())
+                .ifPresent(savedDeveloper::setRoleLevel);
+        }
+        if (createDeveloperDTO.getRoleType() != null) {
+            roleTypeRepository.findByName(createDeveloperDTO.getRoleType())
+                .ifPresent(savedDeveloper::setRoleType);
+        }
 
-        RoleType roleType = new RoleType();
-        roleType.setDeveloper(savedDeveloper);
-        roleType.setPartTimeContract(true);
-        roleTypeRepository.save(roleType);
 
         return convertToDTO(savedDeveloper);
     }
@@ -133,7 +133,37 @@ public class DeveloperService {
         Developer developer = new Developer();
         developer.setUser(user);
         developer.setName(request.getFirstName() + " " + request.getLastName());
-        developer.setSearchStatus(SearchStatus.ACTIVELY_LOOKING);
+        developer.setBio(request.getBio());
+        developer.setLocation(request.getLocation());
+        developer.setSearchStatus(request.getSearchStatus());
+
+        // Create and associate RoleLevel
+        if (request.getRoleLevel() != null) {
+            roleLevelRepository.findByName(request.getRoleLevel())
+                .ifPresent(developer::setRoleLevel);
+        }
+
+        // Create and associate RoleType
+        if (request.getRoleType() != null) {
+            roleTypeRepository.findByName(request.getRoleType())
+                .ifPresent(developer::setRoleType);
+        }
+
+        // Handle Specialties
+        if (request.getSpecialties() != null) {
+            Set<Specialty> specialties = new HashSet<>();
+            for (String specialtyName : request.getSpecialties()) {
+                Specialty specialty = specialtyRepository.findByName(specialtyName)
+                        .orElseGet(() -> {
+                            Specialty newSpecialty = new Specialty();
+                            newSpecialty.setName(specialtyName);
+                            return specialtyRepository.save(newSpecialty);
+                        });
+                specialties.add(specialty);
+            }
+            developer.setSpecialties(specialties);
+        }
+
         developerRepository.save(developer);
     }
 
@@ -197,10 +227,10 @@ public class DeveloperService {
         developerDTO.setProfilePicture(developer.getProfilePicture());
         developerDTO.setSearchStatus(developer.getSearchStatus());
         if (developer.getRoleLevel() != null) {
-            // Convert boolean fields to a single string representation
+            developerDTO.setRoleLevel(developer.getRoleLevel().getName());
         }
         if (developer.getRoleType() != null) {
-            // Convert boolean fields to a single string representation
+            developerDTO.setRoleType(developer.getRoleType().getName());
         }
         if (developer.getSpecialties() != null) {
             developerDTO.setSpecialties(developer.getSpecialties().stream()

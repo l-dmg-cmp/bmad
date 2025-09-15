@@ -34,21 +34,13 @@ public class DeveloperSpecification {
             // Filter by Role Level
             if (roleLevels != null && !roleLevels.isEmpty()) {
                 Join<Developer, RoleLevel> roleLevelJoin = root.join("roleLevel");
-                List<Predicate> roleLevelPredicates = new ArrayList<>();
-                for (String level : roleLevels) {
-                    roleLevelPredicates.add(criteriaBuilder.isTrue(roleLevelJoin.get(level)));
-                }
-                predicates.add(criteriaBuilder.or(roleLevelPredicates.toArray(new Predicate[0])));
+                predicates.add(roleLevelJoin.get("name").in(roleLevels));
             }
 
             // Filter by Role Type
             if (roleTypes != null && !roleTypes.isEmpty()) {
                 Join<Developer, RoleType> roleTypeJoin = root.join("roleType");
-                List<Predicate> roleTypePredicates = new ArrayList<>();
-                for (String type : roleTypes) {
-                    roleTypePredicates.add(criteriaBuilder.isTrue(roleTypeJoin.get(type)));
-                }
-                predicates.add(criteriaBuilder.or(roleTypePredicates.toArray(new Predicate[0])));
+                predicates.add(roleTypeJoin.get("name").in(roleTypes));
             }
 
             // Filter by Specialties

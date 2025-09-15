@@ -13,6 +13,16 @@ const DeveloperSearchPage: React.FC = () => {
   });
   const [currentPage, setCurrentPage] = useState(1);
   const { data, isLoading, error } = useSearchDevelopers(filters, currentPage);
+  
+  console.log('=== DeveloperSearchPage Debug ===');
+  console.log('filters:', filters);
+  console.log('currentPage:', currentPage);
+  console.log('isLoading:', isLoading);
+  console.log('error:', error);
+  console.log('data:', data);
+  console.log('data?.content:', data?.content);
+  console.log('data?.content?.length:', data?.content?.length);
+  console.log('=== End Debug ===');
 
   const handleSearch = (newFilters: SearchFilters) => {
     setFilters(newFilters);
@@ -38,8 +48,8 @@ const DeveloperSearchPage: React.FC = () => {
             <div>Loading...</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data?.developers && data.developers.length > 0 ? (
-                data.developers.map((developer) => (
+              {data?.content && data.content.length > 0 ? (
+                data.content.map((developer) => (
                   <DeveloperCard key={developer.id} developer={developer} />
                 ))
               ) : (

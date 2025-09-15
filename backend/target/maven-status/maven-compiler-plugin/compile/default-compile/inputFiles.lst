@@ -16,6 +16,7 @@ C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entit
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\specification\BusinessSpecification.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\CreateBusinessDTO.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\security\JwtTokenProvider.java
+C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\RoleTypeController.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\Application.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\AdminService.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\CreateConversationDTO.java
@@ -25,6 +26,7 @@ C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\servi
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\repository\RoleTypeRepository.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\LoginRequest.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\specification\DeveloperSpecification.java
+C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\RoleLevelController.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\repository\NotificationTokenRepository.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\Conversation.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\UserDTO.java
@@ -61,12 +63,14 @@ C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\repos
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\security\JwtTokenUtil.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\SpecialtyService.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\Business.java
+C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\exception\UserAlreadyExistsException.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\TokenBlacklistService.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\dto\NotificationSettingsDTO.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\RoleLevel.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\User.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\repository\ReferralRepository.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\service\ReferralService.java
+C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\SpecialtyController.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\ConversationController.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\controller\NotificationController.java
 C:\Projetos\Apple\bmad\backend\src\main\java\com\example\talentmarketplace\entity\Notification.java

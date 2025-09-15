@@ -8,8 +8,8 @@ echo "Starting to seed business data..."
 for i in {1..50}
 do
   # Generate unique data for each business
-  COMPANY_NAME="TechCorp_${i}"
-  EMAIL="contact${i}@techcorp.com"
+  COMPANY_NAME="BusinessCorp_${i}"
+  EMAIL="contact${i}@biz.example.com"
   PASSWORD="password123"
   BIO="This is the bio for TechCorp ${i}. We are a leading company in the tech industry, always looking for talented developers."
   COMPANY_WEBSITE_URL="https://techcorp${i}.com"
