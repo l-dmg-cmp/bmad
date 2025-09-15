@@ -18,7 +18,7 @@ public class RoleTypeController {
     private RoleTypeRepository roleTypeRepository;
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoleType> createRoleType(@Valid @RequestBody RoleType roleType) {
         RoleType savedRoleType = roleTypeRepository.save(roleType);
         return ResponseEntity.ok(savedRoleType);
