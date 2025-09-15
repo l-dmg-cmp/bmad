@@ -51,6 +51,8 @@ public class Developer {
     )
     private Set<Specialty> specialties;
 
+    private String rate;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
@@ -169,5 +171,13 @@ public class Developer {
 
     public void setMissingFields(List<String> missingFields) {
         this.missingFields = missingFields;
+    }
+
+    public String getRate() {
+        return rate;
+    }
+
+    public void setRate(String rate) {
+        this.rate = rate;
     }
 }

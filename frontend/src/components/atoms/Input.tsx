@@ -8,7 +8,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   labelClassName?: string;
 }
 
-const Input: React.FC<InputProps> = ({
+const Input = React.forwardRef<HTMLInputElement, InputProps>(({
   label,
   error,
   helperText,
@@ -17,7 +17,7 @@ const Input: React.FC<InputProps> = ({
   labelClassName,
   disabled,
   ...props
-}) => {
+}, ref) => {
   const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
   
   const inputClasses = clsx(
@@ -43,6 +43,7 @@ const Input: React.FC<InputProps> = ({
       
       <input
         id={inputId}
+        ref={ref}
         className={inputClasses}
         disabled={disabled}
         aria-invalid={error ? 'true' : 'false'}
@@ -72,6 +73,6 @@ const Input: React.FC<InputProps> = ({
       )}
     </div>
   );
-};
+});
 
 export default Input;

@@ -12,6 +12,9 @@ export const businessService = {
     return apiClient.get<{ content: Business[] }>(`/api/search/businesses?${params.toString()}`)
       .then(response => response.data.content || []);
   },
+  searchBusinesses: (params: URLSearchParams) => {
+    return apiClient.get<any>(`/api/businesses/search?${params.toString()}`);
+  },
   getBusinessById: async (id: number) => {
     const response = await apiClient.get<Business>(`/api/businesses/${id}`);
     return response.data;

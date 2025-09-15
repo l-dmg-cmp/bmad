@@ -96,9 +96,9 @@ public class BusinessService {
         return mapToDTO(business);
     }
 
-    public Page<BusinessDTO> searchBusinesses(String name, String industry, Pageable pageable) {
+    public Page<BusinessDTO> searchBusinesses(String name, String location, Pageable pageable) {
         Specification<Business> spec = Specification.where(BusinessSpecification.nameContains(name))
-                .and(BusinessSpecification.industryContains(industry))
+                .and(BusinessSpecification.locationContains(location))
                 .and(BusinessSpecification.isVisible());
 
         return businessRepository.findAll(spec, pageable).map(this::convertToDTO);

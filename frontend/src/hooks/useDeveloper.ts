@@ -17,11 +17,12 @@ export interface CreateDeveloperData {
 
 export interface UpdateDeveloperData {
   name?: string;
-  title?: string;
+  bio?: string;
   location?: string;
-  availability?: 'available' | 'busy' | 'unavailable';
+  roleLevel?: string;
+  roleType?: string;
+  specialties?: string[];
   rate?: string;
-  skills?: string[];
 }
 
 export interface SearchFilters {
@@ -114,7 +115,15 @@ export const useUpdateDeveloper = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateDeveloperData }) =>
-      apiClient.put<Developer>(`/api/developers/${id}`, data),
+      apiClient.put<Developer>(`/api/developers/${id}`, {
+        name: data.name,
+        bio: data.bio,
+        location: data.location,
+        roleLevel: data.roleLevel,
+        roleType: data.roleType,
+        specialties: data.specialties,
+        rate: data.rate,
+      }),
     onSuccess: (response, { id }) => {
       const updatedDeveloper = response.data;
       // Update the developer in the cache

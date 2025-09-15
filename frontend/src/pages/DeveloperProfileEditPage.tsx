@@ -3,17 +3,19 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Button, Input } from '../components/atoms';
+import { Button, Input, Textarea } from '../components/atoms';
 import { useDeveloperProfile as useDeveloper } from '../hooks/useDeveloperProfile';
 import { useUpdateDeveloper } from '../hooks/useDeveloper';
+import { useRoleLevels, useRoleTypes, useSpecialties } from '../hooks/useMarketData';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
-  title: z.string().min(2, 'Title must be at least 2 characters'),
+  bio: z.string().min(10, 'Bio must be at least 10 characters'),
   location: z.string().min(2, 'Location must be at least 2 characters'),
-  availability: z.enum(['available', 'busy', 'unavailable']),
+  roleLevel: z.string().min(1, 'Role level is required'),
+  roleType: z.string().min(1, 'Role type is required'),
+  specialties: z.array(z.string()).min(1, 'At least one specialty is required'),
   rate: z.string().optional(),
-  specialties: z.string().min(1, 'At least one specialty is required'),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -22,6 +24,9 @@ const DeveloperProfileEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: developer, isLoading, error } = useDeveloper(id!);
+  const { data: roleLevels } = useRoleLevels();
+  const { data: roleTypes } = useRoleTypes();
+  const { data: specialties } = useSpecialties();
   const updateDeveloper = useUpdateDeveloper();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -41,11 +46,12 @@ const DeveloperProfileEditPage: React.FC = () => {
     if (developer) {
       reset({
         name: developer.name || '',
-        title: developer.title || '',
+        bio: developer.bio || '',
         location: developer.location || '',
-        availability: developer.availability || 'available',
+        roleLevel: developer.roleLevel || '',
+        roleType: developer.roleType || '',
+        specialties: developer.specialties || [],
         rate: developer.rate || '',
-        specialties: developer.specialties?.join(', ') || '',
       });
     }
   }, [developer, reset]);
@@ -56,20 +62,16 @@ const DeveloperProfileEditPage: React.FC = () => {
     setSubmitError(null);
 
     try {
-      const specialtiesArray = data.specialties
-        .split(',')
-        .map((skill: string) => skill.trim())
-        .filter(Boolean);
-
       await updateDeveloper.mutateAsync({
         id,
         data: {
           name: data.name,
-          title: data.title,
+          bio: data.bio,
           location: data.location,
-          availability: data.availability,
-          rate: data.rate || undefined,
-          skills: specialtiesArray, // API expects 'skills', so we map it here
+          roleLevel: data.roleLevel,
+          roleType: data.roleType,
+          specialties: Array.isArray(data.specialties) ? data.specialties : [],
+          rate: data.rate,
         },
       });
     } catch (error) {
@@ -146,11 +148,10 @@ const DeveloperProfileEditPage: React.FC = () => {
           error={errors.name?.message}
         />
         
-        <Input
-          label="Title"
-          type="text"
-          {...register('title')}
-          error={errors.title?.message}
+        <Textarea
+          label="Bio"
+          {...register('bio')}
+          error={errors.bio?.message}
         />
         
         <Input
@@ -161,20 +162,63 @@ const DeveloperProfileEditPage: React.FC = () => {
         />
 
         <div>
-          <label htmlFor="availability" className="block text-sm font-medium text-navy mb-2">
-            Availability
+          <label htmlFor="roleLevel" className="block text-sm font-medium text-navy mb-2">
+            Role Level
           </label>
           <select
-            id="availability"
-            {...register('availability')}
+            id="roleLevel"
+            {...register('roleLevel')}
             className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
-            <option value="available">Available</option>
-            <option value="busy">Busy</option>
-            <option value="unavailable">Unavailable</option>
+            {roleLevels?.map((level) => (
+              <option key={level.id} value={level.name}>
+                {level.name}
+              </option>
+            ))}
           </select>
-          {errors.availability && (
-            <p className="mt-1 text-sm text-red-600">{errors.availability.message}</p>
+          {errors.roleLevel && (
+            <p className="mt-1 text-sm text-red-600">{errors.roleLevel.message}</p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="roleType" className="block text-sm font-medium text-navy mb-2">
+            Role Type
+          </label>
+          <select
+            id="roleType"
+            {...register('roleType')}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            {roleTypes?.map((type) => (
+              <option key={type.id} value={type.name}>
+                {type.name}
+              </option>
+            ))}
+          </select>
+          {errors.roleType && (
+            <p className="mt-1 text-sm text-red-600">{errors.roleType.message}</p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="specialties" className="block text-sm font-medium text-navy mb-2">
+            Specialties
+          </label>
+          <select
+            id="specialties"
+            multiple
+            {...register('specialties')}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            {specialties?.map((specialty) => (
+              <option key={specialty.id} value={specialty.name}>
+                {specialty.name}
+              </option>
+            ))}
+          </select>
+          {errors.specialties && (
+            <p className="mt-1 text-sm text-red-600">{errors.specialties.message}</p>
           )}
         </div>
 
@@ -184,14 +228,6 @@ const DeveloperProfileEditPage: React.FC = () => {
           placeholder="e.g., $50/hour"
           {...register('rate')}
           error={errors.rate?.message}
-        />
-
-        <Input
-          label="Specialties (comma-separated)"
-          type="text"
-          placeholder="e.g., React, Node.js"
-          {...register('specialties')}
-          error={errors.specialties?.message}
         />
 
         <div className="flex gap-4 pt-4">

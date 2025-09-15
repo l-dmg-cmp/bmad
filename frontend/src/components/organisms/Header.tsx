@@ -45,34 +45,8 @@ const Header: React.FC<HeaderProps> = ({
 
   const navigationItems = React.useMemo(() => {
     const baseNavigation = [
-      { label: 'About', path: '/about' },
       { label: 'Pricing', path: '/pricing' },
     ];
-
-    if (!user || !user.role) {
-      return [
-        { label: 'Developers', path: '/developers' },
-        { label: 'Businesses', path: '/businesses' },
-        ...baseNavigation,
-      ];
-    }
-
-    const isDeveloper = user.role.includes('developer');
-    const isBusiness = user.role.includes('business');
-
-    if (isDeveloper) {
-      return [
-        { label: 'Find Businesses', path: '/businesses' },
-        ...baseNavigation,
-      ];
-    }
-
-    if (isBusiness) {
-      return [
-        { label: 'Find Developers', path: '/developers' },
-        ...baseNavigation,
-      ];
-    }
 
     return [
       { label: 'Developers', path: '/developers' },

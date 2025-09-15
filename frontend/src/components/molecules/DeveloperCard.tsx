@@ -2,6 +2,7 @@ import React from 'react';
 import { MapPinIcon } from '@heroicons/react/24/outline';
 import { Avatar, Badge, Button } from '../atoms';
 import { Developer } from '../../types';
+import { formatSearchStatus } from '../../utils/enumFormatters';
 
 export interface DeveloperCardProps {
   developer: Developer;
@@ -45,7 +46,7 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
   };
 
   return (
-    <div 
+    <div
       className={`bg-white rounded-lg shadow hover:shadow-lg transition-shadow duration-200 p-6 border border-navy-lightest ${className || ''}`}
     >
       {/* Header */}
@@ -55,7 +56,7 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
           alt={name}
           size="lg"
         />
-        
+
         <div className="flex-1 min-w-0">
           <h3 className="text-xl font-medium text-navy truncate">
             {name || 'Unnamed Developer'}
@@ -63,19 +64,19 @@ const DeveloperCard: React.FC<DeveloperCardProps> = ({
           <p className="text-base text-navy-mid truncate">
             {title || 'No title'}
           </p>
-          
+
           <div className="flex items-center mt-2 text-sm text-navy-mid">
             <MapPinIcon className="h-4 w-4 mr-1" aria-hidden="true" />
             <span>{location || 'Unknown location'}</span>
           </div>
         </div>
-        
+
         {availability && (
-          <Badge 
+          <Badge
             variant={getAvailabilityVariant(availability)}
             size="sm"
           >
-            {getAvailabilityText(availability)}
+            {formatSearchStatus(availability)}
           </Badge>
         )}
       </div>

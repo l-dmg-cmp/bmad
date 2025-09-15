@@ -24,6 +24,15 @@ public class BusinessController {
         this.businessService = businessService;
     }
 
+    @GetMapping("/search")
+    public Page<BusinessDTO> searchBusinesses(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String location,
+            Pageable pageable
+    ) {
+        return businessService.searchBusinesses(name, location, pageable);
+    }
+
     @PostMapping
     public ResponseEntity<BusinessDTO> createBusiness(@Valid @RequestBody CreateBusinessDTO createBusinessDTO) {
         BusinessDTO newBusiness = businessService.createBusiness(createBusinessDTO);

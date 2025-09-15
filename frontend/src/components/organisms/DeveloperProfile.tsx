@@ -4,6 +4,7 @@ import { MapPinIcon, BriefcaseIcon, CurrencyDollarIcon, PencilIcon } from '@hero
 import { Avatar, Badge, Button } from '../atoms';
 import { useSessionStore } from '../../store/useSessionStore';
 import { Developer } from '../../types';
+import { formatSearchStatus } from '../../utils/enumFormatters';
 
 export interface DeveloperProfileProps {
   developer: Developer;
@@ -61,7 +62,7 @@ const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContac
         </div>
         <div className="flex items-center">
           <CurrencyDollarIcon className="h-6 w-6 mr-2 text-navy-mid" />
-          <span>{searchStatus}</span>
+          <span>{formatSearchStatus(searchStatus)}</span>
         </div>
       </div>
 

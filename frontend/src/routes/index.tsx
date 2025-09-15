@@ -19,7 +19,6 @@ import AdminDashboardPage from '@/pages/AdminDashboardPage';
 import NotificationSettingsPage from '@/pages/NotificationSettingsPage';
 import ProtectedRoute from '@/components/organisms/ProtectedRoute';
 
-import AboutPage from '@/pages/AboutPage';
 
 // Placeholder pages
 const NotFoundPage = () => <div className="p-8">404 - Page Not Found</div>;
@@ -44,7 +43,6 @@ const AppRouter: React.FC = () => {
           <Route path="/settings" element={<ProtectedRoute><SettingsLayout /></ProtectedRoute>}>
             <Route path="notifications" element={<NotificationSettingsPage />} />
           </Route>
-          <Route path="/about" element={<AboutPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

@@ -192,8 +192,23 @@ public class DeveloperService {
         if (updateDeveloperDTO.getProfilePicture() != null) {
             developer.setProfilePicture(updateDeveloperDTO.getProfilePicture());
         }
+        if (updateDeveloperDTO.getRate() != null) {
+            developer.setRate(updateDeveloperDTO.getRate());
+        }
         if (updateDeveloperDTO.getSearchStatus() != null) {
             developer.setSearchStatus(updateDeveloperDTO.getSearchStatus());
+        }
+
+        // Handle RoleLevel
+        if (updateDeveloperDTO.getRoleLevel() != null) {
+            roleLevelRepository.findByName(updateDeveloperDTO.getRoleLevel())
+                .ifPresent(developer::setRoleLevel);
+        }
+
+        // Handle RoleType
+        if (updateDeveloperDTO.getRoleType() != null) {
+            roleTypeRepository.findByName(updateDeveloperDTO.getRoleType())
+                .ifPresent(developer::setRoleType);
         }
 
         // Handle Specialties
@@ -246,6 +261,7 @@ public class DeveloperService {
                     .collect(Collectors.toSet()));
         }
         developerDTO.setMissingFields(getMissingFields(developer));
+        developerDTO.setRate(developer.getRate());
         return developerDTO;
     }
 

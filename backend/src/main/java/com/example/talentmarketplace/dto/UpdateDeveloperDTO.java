@@ -15,4 +15,7 @@ public class UpdateDeveloperDTO {
     private String profilePicture;
     private SearchStatus searchStatus;
     private Set<String> specialties;
+    private String roleLevel;
+    private String roleType;
+    private String rate;
 }

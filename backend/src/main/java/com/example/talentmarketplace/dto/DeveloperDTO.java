@@ -20,4 +20,5 @@ public class DeveloperDTO {
     private String roleType;
     private Set<String> specialties;
     private List<String> missingFields;
+    private String rate;
 }

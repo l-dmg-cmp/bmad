@@ -1,8 +1,14 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import { Business } from '../types';
-import { CreateBusinessData } from '../api/services/businessService';
+import { businessService, CreateBusinessData } from '../api/services/businessService';
+
+// Search filters
+export interface SearchFilters {
+  name?: string;
+  location?: string;
+}
 
 // Query keys
 export const businessKeys = {
@@ -29,6 +35,31 @@ export const useBusinesses = () => {
     queryKey: businessKeys.lists(),
     queryFn: () => apiClient.get<Business[]>('/api/businesses'),
     select: (response) => response.data,
+  });
+};
+
+// Hook to search businesses
+export const useSearchBusinesses = (filters: SearchFilters) => {
+  return useInfiniteQuery({
+    queryKey: ['businesses', filters],
+    queryFn: async ({ pageParam = 1 }) => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) {
+          params.set(key, String(value));
+        }
+      });
+      params.set('page', String(pageParam - 1));
+      const response = await businessService.searchBusinesses(params);
+      return response.data;
+    },
+    getNextPageParam: (lastPage: any, allPages) => {
+      return lastPage.last ? undefined : allPages.length + 1;
+    },
+    select: (data) => ({
+      pages: data.pages.map((page: any) => page.content),
+      pageParams: data.pageParams,
+    }),
   });
 };
 

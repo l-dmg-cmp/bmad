@@ -10,16 +10,16 @@ public class BusinessSpecification {
             if (name == null || name.isEmpty()) {
                 return criteriaBuilder.conjunction();
             }
-            return criteriaBuilder.like(root.get("name"), "%" + name + "%");
+            return criteriaBuilder.like(criteriaBuilder.lower(root.get("name")), "%" + name.toLowerCase() + "%");
         };
     }
 
-    public static Specification<Business> industryContains(String industry) {
+    public static Specification<Business> locationContains(String location) {
         return (root, query, criteriaBuilder) -> {
-            if (industry == null || industry.isEmpty()) {
+            if (location == null || location.isEmpty()) {
                 return criteriaBuilder.conjunction();
             }
-            return criteriaBuilder.like(root.get("industry"), "%" + industry + "%");
+            return criteriaBuilder.like(criteriaBuilder.lower(root.get("location")), "%" + location.toLowerCase() + "%");
         };
     }
 
