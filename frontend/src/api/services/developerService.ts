@@ -1,5 +1,5 @@
 import apiClient from '../apiClient';
-import { Developer, Page } from '../../types';
+import { Developer } from '../../types';
 
 export interface CreateDeveloperData {
   name: string;
@@ -19,7 +19,7 @@ export const developerService = {
     return apiClient.get<Developer[]>('/api/developers');
   },
   searchDevelopers: (params: URLSearchParams) => {
-    return apiClient.get<Page<Developer>>(`/api/developers/search?${params.toString()}`);
+    return apiClient.get<Developer[]>(`/api/developers/search?${params.toString()}`);
   },
   getDeveloperById: async (id: number) => {
     const response = await apiClient.get<Developer>(`/api/developers/${id}`);

@@ -13,16 +13,6 @@ const DeveloperSearchPage: React.FC = () => {
   });
   const [currentPage, setCurrentPage] = useState(1);
   const { data, isLoading, error } = useSearchDevelopers(filters, currentPage);
-  
-  console.log('=== DeveloperSearchPage Debug ===');
-  console.log('filters:', filters);
-  console.log('currentPage:', currentPage);
-  console.log('isLoading:', isLoading);
-  console.log('error:', error);
-  console.log('data:', data);
-  console.log('data?.content:', data?.content);
-  console.log('data?.content?.length:', data?.content?.length);
-  console.log('=== End Debug ===');
 
   const handleSearch = (newFilters: SearchFilters) => {
     setFilters(newFilters);
@@ -48,8 +38,8 @@ const DeveloperSearchPage: React.FC = () => {
             <div>Loading...</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data?.content && data.content.length > 0 ? (
-                data.content.map((developer) => (
+              {data && data.length > 0 ? (
+                data.map((developer) => (
                   <DeveloperCard key={developer.id} developer={developer} />
                 ))
               ) : (
@@ -62,7 +52,7 @@ const DeveloperSearchPage: React.FC = () => {
           <div className="mt-8 flex justify-center">
             <Pagination
               currentPage={currentPage}
-              totalPages={data?.totalPages || 1}
+              totalPages={1}
               onPageChange={setCurrentPage}
             />
           </div>

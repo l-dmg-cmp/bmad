@@ -57,10 +57,6 @@ export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
   return useQuery({
     queryKey: ['developers', filters, page],
     queryFn: async () => {
-      console.log('=== useSearchDevelopers Debug ===');
-      console.log('Input filters:', filters);
-      console.log('Input page:', page);
-      
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
         if (Array.isArray(value)) {
@@ -70,21 +66,8 @@ export const useSearchDevelopers = (filters: SearchFilters, page: number) => {
         }
       });
       params.set('page', String(page));
-      
-      console.log('URLSearchParams:', params.toString());
-      
-      try {
-        const response = await developerService.searchDevelopers(params);
-        console.log('API Response:', response);
-        console.log('Response data:', response.data);
-        console.log('Response data type:', typeof response.data);
-        console.log('=== End useSearchDevelopers Debug ===');
-        
-        return response.data;
-      } catch (error) {
-        console.error('API Error in useSearchDevelopers:', error);
-        throw error;
-      }
+      const response = await developerService.searchDevelopers(params);
+      return response.data;
     },
   });
 };
