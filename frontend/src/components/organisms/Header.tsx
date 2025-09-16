@@ -115,32 +115,36 @@ const Header: React.FC<HeaderProps> = ({
             {user ? (
               <>
                 {/* Notifications */}
-                <button
-                  onClick={() => handleNavigation('/notifications')}
-                  className="relative p-2 text-navy-mid hover:text-navy transition-colors"
-                  aria-label={`Notifications${notificationCount > 0 ? ` (${notificationCount})` : ''}`}
-                >
-                  <BellIcon className="h-6 w-6" />
-                  {notificationCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-salmon text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                      {notificationCount > 9 ? '9+' : notificationCount}
-                    </span>
-                  )}
-                </button>
+                {user && (
+                  <button
+                    onClick={() => handleNavigation('/notifications')}
+                    className="relative p-2 text-navy-mid hover:text-navy transition-colors"
+                    aria-label={`Notifications${notificationCount > 0 ? ` (${notificationCount})` : ''}`}
+                  >
+                    <BellIcon className="h-6 w-6" />
+                    {notificationCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-salmon text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                        {notificationCount > 9 ? '9+' : notificationCount}
+                      </span>
+                    )}
+                  </button>
+                )}
 
                 {/* Messages */}
-                <button
-                  onClick={() => handleNavigation('/conversations')}
-                  className="relative p-2 text-navy-mid hover:text-navy transition-colors"
-                  aria-label={`Messages${messageCount > 0 ? ` (${messageCount})` : ''}`}
-                >
-                  <ChatBubbleLeftRightIcon className="h-6 w-6" />
-                  {messageCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-salmon text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                      {messageCount > 9 ? '9+' : messageCount}
-                    </span>
-                  )}
-                </button>
+                {user && (
+                  <button
+                    onClick={() => handleNavigation('/conversations')}
+                    className="relative p-2 text-navy-mid hover:text-navy transition-colors"
+                    aria-label={`Messages${messageCount > 0 ? ` (${messageCount})` : ''}`}
+                  >
+                    <ChatBubbleLeftRightIcon className="h-6 w-6" />
+                    {messageCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-salmon text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                        {messageCount > 9 ? '9+' : messageCount}
+                      </span>
+                    )}
+                  </button>
+                )}
 
                 {/* User Menu */}
                 <div className="relative">
