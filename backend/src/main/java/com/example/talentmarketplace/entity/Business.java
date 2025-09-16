@@ -24,7 +24,7 @@ public class Business {
     @Column(name = "location")
     private String location;
 
-    private String profilePicture;
+    private String logoUrl;
 
     @Column(columnDefinition = "TEXT")
     private String bio;
@@ -72,12 +72,12 @@ public class Business {
         this.location = location;
     }
 
-    public String getProfilePicture() {
-        return profilePicture;
+    public String getLogoUrl() {
+        return logoUrl;
     }
 
-    public void setProfilePicture(String profilePicture) {
-        this.profilePicture = profilePicture;
+    public void setLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
     }
 
     public String getBio() {

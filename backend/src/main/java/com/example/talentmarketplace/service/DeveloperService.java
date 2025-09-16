@@ -140,9 +140,7 @@ public class DeveloperService {
     public void createDeveloperProfile(User user, RegisterRequest request) {
         Developer developer = new Developer();
         developer.setUser(user);
-        String firstName = request.getFirstName() != null ? request.getFirstName() : "";
-        String lastName = request.getLastName() != null ? request.getLastName() : "";
-        developer.setName((firstName + " " + lastName).trim());
+        developer.setName("");
         developer.setBio(request.getBio());
         developer.setLocation(request.getLocation());
         developer.setSearchStatus(request.getSearchStatus());
@@ -179,8 +177,26 @@ public class DeveloperService {
 
     @Transactional
     public DeveloperDTO updateDeveloper(Long id, UpdateDeveloperDTO updateDeveloperDTO) {
+        // Get the current authenticated user
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        String username;
+
+        if (principal instanceof UserDetails) {
+            username = ((UserDetails) principal).getUsername();
+        } else {
+            username = principal.toString();
+        }
+
+        User currentUser = userRepository.findByEmail(username)
+                .orElseThrow(() -> new IllegalStateException("User not found with email: " + username));
+
         Developer developer = developerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Developer not found with id: " + id));
+
+        // Authorization check: ensure the current user owns this developer profile
+        if (!developer.getUser().getId().equals(currentUser.getId())) {
+            throw new SecurityException("You are not authorized to edit this developer profile");
+        }
 
         if (updateDeveloperDTO.getName() != null) {
             developer.setName(updateDeveloperDTO.getName());

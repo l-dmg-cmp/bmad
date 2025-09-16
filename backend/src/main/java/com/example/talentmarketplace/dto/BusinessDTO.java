@@ -10,7 +10,7 @@ public class BusinessDTO {
     private String name;
     private String bio;
     private String location;
-    private String profilePicture;
+    private String logoUrl;
     private boolean notifications;
     private boolean invisible;
    private String companyWebsite;

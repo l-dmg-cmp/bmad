@@ -48,7 +48,7 @@ public class BusinessService {
         business.setName(createBusinessDTO.getName());
         business.setBio(createBusinessDTO.getBio());
         business.setLocation(createBusinessDTO.getLocation());
-        business.setProfilePicture(createBusinessDTO.getProfilePicture());
+        business.setLogoUrl(createBusinessDTO.getLogoUrl());
         business.setNotifications(createBusinessDTO.isNotifications());
         business.setInvisible(createBusinessDTO.isInvisible());
 
@@ -73,8 +73,17 @@ public class BusinessService {
 
     @Transactional
     public BusinessDTO updateBusiness(Long id, UpdateBusinessDTO updateBusinessDTO) {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            throw new IllegalStateException("No authenticated user found");
+        }
+
         Business business = businessRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Business not found with id: " + id));
+
+        if (!business.getUser().getId().equals(currentUser.getId())) {
+            throw new SecurityException("You are not authorized to edit this business profile");
+        }
 
         if (updateBusinessDTO.getName() != null) {
             business.setName(updateBusinessDTO.getName());
@@ -85,8 +94,8 @@ public class BusinessService {
         if (updateBusinessDTO.getLocation() != null) {
             business.setLocation(updateBusinessDTO.getLocation());
         }
-        if (updateBusinessDTO.getProfilePicture() != null) {
-            business.setProfilePicture(updateBusinessDTO.getProfilePicture());
+        if (updateBusinessDTO.getLogoUrl() != null) {
+            business.setLogoUrl(updateBusinessDTO.getLogoUrl());
         }
         if (updateBusinessDTO.getNotifications() != null) {
             business.setNotifications(updateBusinessDTO.getNotifications());
@@ -120,7 +129,7 @@ public class BusinessService {
         businessDTO.setName(business.getName());
         businessDTO.setBio(business.getBio());
         businessDTO.setLocation(business.getLocation());
-        businessDTO.setProfilePicture(business.getProfilePicture());
+        businessDTO.setLogoUrl(business.getLogoUrl());
         businessDTO.setNotifications(business.isNotifications());
         businessDTO.setInvisible(business.isInvisible());
        businessDTO.setCompanyWebsite(business.getCompanyWebsite());

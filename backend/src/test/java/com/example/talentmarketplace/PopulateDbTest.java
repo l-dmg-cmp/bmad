@@ -66,8 +66,6 @@ public class PopulateDbTest {
         devRequest.setPassword("password");
         devRequest.setPasswordConfirmation("password");
         devRequest.setUserType(com.example.talentmarketplace.entity.UserType.DEVELOPER);
-        devRequest.setFirstName("Test");
-        devRequest.setLastName("Developer");
         authService.register(devRequest);
 
         // Create Business

@@ -20,6 +20,7 @@ const profileSchema = z.object({
  github: z.string().url().optional().or(z.literal('')),
  twitter: z.string().url().optional().or(z.literal('')),
  searchStatus: z.enum(['ACTIVELY_LOOKING', 'OPEN', 'NOT_INTERESTED', 'INVISIBLE']),
+ profilePicture: z.string().url().optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -60,6 +61,7 @@ const DeveloperProfileEditPage: React.FC = () => {
        github: developer.github || '',
        twitter: developer.twitter || '',
        searchStatus: developer.searchStatus || 'NOT_INTERESTED',
+       profilePicture: developer.profilePicture || '',
       });
     }
   }, [developer, reset]);
@@ -84,6 +86,7 @@ const DeveloperProfileEditPage: React.FC = () => {
          github: data.github,
          twitter: data.twitter,
          searchStatus: data.searchStatus,
+         profilePicture: data.profilePicture,
         },
       });
     } catch (error) {
@@ -284,7 +287,15 @@ const DeveloperProfileEditPage: React.FC = () => {
          error={errors.twitter?.message}
        />
 
-        <div className="flex gap-4 pt-4">
+       <Input
+         label="Profile Picture URL"
+         type="text"
+         placeholder="https://your-image-url.com"
+         {...register('profilePicture')}
+         error={errors.profilePicture?.message}
+       />
+
+       <div className="flex gap-4 pt-4">
           <Button
             type="submit"
             variant="primary"

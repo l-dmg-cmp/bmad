@@ -9,7 +9,7 @@ public class UpdateBusinessDTO {
     private String name;
     private String bio;
     private String location;
-    private String profilePicture;
+    private String logoUrl;
     private Boolean notifications;
     private Boolean invisible;
    private String companyWebsite;

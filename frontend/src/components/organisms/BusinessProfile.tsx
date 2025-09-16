@@ -11,13 +11,13 @@ export interface BusinessProfileProps {
 
 const BusinessProfile: React.FC<BusinessProfileProps> = ({ business, onContact }) => {
   const navigate = useNavigate();
-  const { id, name, bio, location, profilePicture, companyWebsite } = business;
+  const { id, name, bio, location, logoUrl, companyWebsite } = business;
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-8">
       <div className="flex justify-between items-start mb-6">
         <div className="flex items-center space-x-6">
-          <Avatar src={profilePicture} alt={name} size="xl" />
+          <Avatar src={logoUrl} alt={name} size="xl" />
           <div>
             <h1 className="text-3xl font-bold text-navy">{name}</h1>
             <p className="text-lg text-navy-mid">{bio}</p>

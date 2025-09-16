@@ -11,6 +11,7 @@ const profileSchema = z.object({
   bio: z.string().min(10, 'Bio must be at least 10 characters'),
   location: z.string().min(2, 'Location must be at least 2 characters'),
  companyWebsite: z.string().url().optional().or(z.literal('')),
+ logoUrl: z.string().url().optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -38,6 +39,7 @@ const BusinessProfileEditPage: React.FC = () => {
         bio: business.bio || '',
         location: business.location || '',
        companyWebsite: business.companyWebsite || '',
+       logoUrl: business.logoUrl || '',
       });
     }
   }, [business, reset]);
@@ -114,6 +116,13 @@ const BusinessProfileEditPage: React.FC = () => {
          {...register('companyWebsite')}
          error={errors.companyWebsite?.message}
        />
+        <Input
+          label="Logo URL"
+          type="text"
+          placeholder="https://your-company.com/logo.png"
+          {...register('logoUrl')}
+          error={errors.logoUrl?.message}
+        />
         <div className="flex gap-4 pt-4">
           <Button
             type="submit"

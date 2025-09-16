@@ -14,7 +14,7 @@ const BusinessCard: React.FC<BusinessCardProps> = ({
   onViewProfile,
   className,
 }) => {
-  const { id, name, bio, location, profilePicture } = business;
+  const { id, name, bio, location, logoUrl } = business;
 
   return (
     <div 
@@ -22,7 +22,7 @@ const BusinessCard: React.FC<BusinessCardProps> = ({
     >
       <div className="flex items-start space-x-4 mb-4">
         <Avatar
-          src={profilePicture}
+          src={logoUrl}
           alt={name}
           size="lg"
         />

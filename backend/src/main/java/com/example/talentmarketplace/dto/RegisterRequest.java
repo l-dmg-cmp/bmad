@@ -26,9 +26,6 @@ public class RegisterRequest {
 
     private UserType userType;
 
-    private String firstName;
-
-    private String lastName;
 
     private String companyName;
 
@@ -92,21 +89,6 @@ public class RegisterRequest {
         this.userType = userType;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
 
     public String getCompanyName() {
         return companyName;
@@ -171,8 +153,6 @@ public class RegisterRequest {
                 ", passwordConfirmation='[PROTECTED]'" +
                 ", referralCode='" + referralCode + '\'' +
                 ", userType=" + userType +
-                ", firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
                 ", companyName='" + companyName + '\'' +
                 ", bio='" + bio + '\'' +
                 ", location='" + location + '\'' +

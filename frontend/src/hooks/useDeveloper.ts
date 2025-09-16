@@ -27,6 +27,7 @@ export interface UpdateDeveloperData {
  github?: string;
  twitter?: string;
  searchStatus?: 'ACTIVELY_LOOKING' | 'OPEN' | 'NOT_INTERESTED' | 'INVISIBLE';
+ profilePicture?: string;
 }
 
 export interface SearchFilters {
@@ -132,6 +133,7 @@ export const useUpdateDeveloper = () => {
        github: data.github,
        twitter: data.twitter,
        searchStatus: data.searchStatus,
+       profilePicture: data.profilePicture,
       }),
     onSuccess: (response, { id }) => {
       const updatedDeveloper = response.data;

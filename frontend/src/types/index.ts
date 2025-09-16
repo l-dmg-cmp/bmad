@@ -30,7 +30,7 @@ export interface Business {
   name: string;
   bio: string;
   location: string;
-  profilePicture: string;
+  logoUrl: string;
  companyWebsite?: string;
 }
 
