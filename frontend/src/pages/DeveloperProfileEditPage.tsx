@@ -7,6 +7,7 @@ import { Button, Input, Textarea } from '../components/atoms';
 import { useDeveloperProfile as useDeveloper } from '../hooks/useDeveloperProfile';
 import { useUpdateDeveloper } from '../hooks/useDeveloper';
 import { useRoleLevels, useRoleTypes, useSpecialties } from '../hooks/useMarketData';
+import { useSessionStore } from '../store/useSessionStore';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -29,6 +30,7 @@ const DeveloperProfileEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: developer, isLoading, error } = useDeveloper(id!);
+  const { profileId } = useSessionStore();
   const { data: roleLevels } = useRoleLevels();
   const { data: roleTypes } = useRoleTypes();
   const { data: specialties } = useSpecialties();
@@ -124,6 +126,27 @@ const DeveloperProfileEditPage: React.FC = () => {
           </h2>
           <p className="text-red-600 mb-4">
             Unable to load the developer profile for editing.
+          </p>
+          <button
+            onClick={() => navigate('/developers')}
+            className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+          >
+            Back to Developers
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (developer && profileId !== developer.id) {
+    return (
+      <div className="max-w-2xl mx-auto mt-10 p-8 text-center">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+          <h2 className="text-lg font-semibold text-red-800 mb-2">
+            Unauthorized
+          </h2>
+          <p className="text-red-600 mb-4">
+            You are not authorized to edit this profile.
           </p>
           <button
             onClick={() => navigate('/developers')}

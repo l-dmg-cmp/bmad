@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button, Input, Textarea } from '../components/atoms';
 import { useBusiness, useUpdateBusiness } from '../hooks/useBusiness';
+import { useSessionStore } from '../store/useSessionStore';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -20,6 +21,7 @@ const BusinessProfileEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: business, isLoading, error } = useBusiness(id!);
+  const { profileId } = useSessionStore();
   const updateBusiness = useUpdateBusiness();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -70,6 +72,27 @@ const BusinessProfileEditPage: React.FC = () => {
 
   if (error || !business) {
     return <div>Error loading business profile.</div>;
+  }
+
+  if (business && profileId !== business.id) {
+    return (
+      <div className="max-w-2xl mx-auto mt-10 p-8 text-center">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+          <h2 className="text-lg font-semibold text-red-800 mb-2">
+            Unauthorized
+          </h2>
+          <p className="text-red-600 mb-4">
+            You are not authorized to edit this profile.
+          </p>
+          <button
+            onClick={() => navigate('/businesses')}
+            className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+          >
+            Back to Businesses
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
