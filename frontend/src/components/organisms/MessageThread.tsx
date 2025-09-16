@@ -24,25 +24,43 @@ const MessageThread: React.FC<MessageThreadProps> = ({ conversationId }) => {
   return (
     <div className="p-4 border rounded-lg shadow h-full flex flex-col">
       <div className="flex-1 overflow-y-auto">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={clsx('flex items-start mb-4', {
-              'justify-end': message.sender?.id === user?.id,
-            })}
-          >
-            <Avatar src={message.sender?.avatarUrl} alt={message.sender?.name || ''} size="base" />
+        {messages.map((message) => {
+          const isSender = message.sender?.id === user?.id;
+          return (
             <div
-              className={clsx('ml-3', {
-                'order-first mr-3 ml-0': message.sender?.id === user?.id,
+              key={message.id}
+              className={clsx('flex w-full mb-4', {
+                'justify-end': isSender,
+                'justify-start': !isSender,
               })}
             >
-              <p className="font-semibold">{message.sender?.name}</p>
-              <p>{message.body}</p>
-              <p className="text-xs text-gray-500">{new Date(message.createdAt).toLocaleString()}</p>
+              <div
+                className={clsx('flex items-end', {
+                  'flex-row-reverse': isSender,
+                })}
+              >
+                <Avatar src={message.sender?.avatarUrl} alt={message.sender?.name || ''} size="base" />
+                <div
+                  className={clsx('rounded-lg px-4 py-2', {
+                    'bg-green-500 text-white ml-3': isSender,
+                    'bg-gray-300 text-black mr-3': !isSender,
+                  })}
+                >
+                  <p className="font-semibold">{message.sender?.name}</p>
+                  <p>{message.body}</p>
+                  <p
+                    className={clsx('text-xs mt-1', {
+                      'text-green-200': isSender,
+                      'text-gray-500': !isSender,
+                    })}
+                  >
+                    {new Date(message.createdAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <MessageInputForm sendMessage={sendMessage} />
     </div>
