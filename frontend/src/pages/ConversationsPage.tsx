@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/apiClient';
 import { Avatar } from '../components/atoms';
 import MessageThread from '../components/organisms/MessageThread';
+import { useSessionStore } from '../store/useSessionStore';
+import { Conversation as ConversationType, User } from '../types';
 
 interface Conversation {
   id: number;
@@ -19,9 +21,29 @@ interface Conversation {
 
 const ConversationsPage: React.FC = () => {
   const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
-  const { data, isLoading, error } = useQuery<{ conversations: Conversation[] }>({
-    queryKey: ['conversations'],
-    queryFn: () => apiClient.get('/conversations'),
+  const { user } = useSessionStore();
+  const { data: conversations, isLoading, error } = useQuery<ConversationType[], Error, Conversation[]>({
+    queryKey: ['conversations', user],
+    queryFn: () => apiClient.get('/api/conversations').then(res => res.data),
+    select: (data: ConversationType[]) => {
+      if (!user) return [];
+      return data.map(conversation => {
+        const participant = user.role === 'developer' ? conversation.business : conversation.developer;
+        return {
+          ...conversation,
+          participant: {
+            id: participant.id,
+            name: participant.name,
+            avatarUrl: participant.profilePicture,
+          },
+          lastMessage: {
+            content: 'No messages yet',
+            timestamp: conversation.updatedAt,
+          },
+        };
+      });
+    },
+    enabled: !!user,
   });
 
   if (error) {
@@ -38,7 +60,7 @@ const ConversationsPage: React.FC = () => {
               <div>Loading...</div>
             ) : (
               <ul>
-                {data?.conversations.map((conversation) => (
+                {conversations?.map((conversation) => (
                   <li key={conversation.id} onClick={() => setSelectedConversationId(conversation.id)}>
                     <div className="flex items-center p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
                       <Avatar src={conversation.participant.avatarUrl} alt={conversation.participant.name} size="base" />

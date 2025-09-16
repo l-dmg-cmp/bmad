@@ -13,6 +13,7 @@ import BusinessProfileEditPage from '@/pages/BusinessProfileEditPage';
 import CreateBusinessProfilePage from '@/pages/CreateBusinessProfilePage';
 import BusinessesPage from '@/pages/BusinessesPage';
 import ConversationsPage from '@/pages/ConversationsPage';
+import ConversationPage from '@/pages/ConversationPage';
 import NotificationsPage from '@/pages/NotificationsPage';
 import PricingPage from '@/pages/PricingPage';
 import AdminDashboardPage from '@/pages/AdminDashboardPage';
@@ -39,6 +40,7 @@ const AppRouter: React.FC = () => {
           <Route path="/businesses/new" element={<ProtectedRoute role="business"><CreateBusinessProfilePage /></ProtectedRoute>} />
           <Route path="/businesses/:id/edit" element={<ProtectedRoute role="business"><BusinessProfileEditPage /></ProtectedRoute>} />
           <Route path="/conversations" element={<ProtectedRoute><ConversationsPage /></ProtectedRoute>} />
+          <Route path="/conversations/:id" element={<ProtectedRoute><ConversationPage /></ProtectedRoute>} />
           <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><SettingsLayout /></ProtectedRoute>}>
             <Route path="notifications" element={<NotificationSettingsPage />} />

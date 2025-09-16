@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useDeveloperProfile } from '../hooks/useDeveloperProfile';
 import DeveloperProfile from '../components/organisms/DeveloperProfile';
 import { useSessionStore } from '../store/useSessionStore';
@@ -9,14 +9,18 @@ import { getErrorMessage } from '../utils/getErrorMessage';
 
 const DeveloperProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: profile, isLoading, error } = useDeveloperProfile(id!);
   const { user, profileId } = useSessionStore();
   const { mutate: createConversation, isLoading: isCreating, error: createError } = useCreateConversation();
 
   const isOwner = user?.role === 'developer' && profileId === Number(id);
   const handleStartConversation = () => {
-    if (id) {
-      createConversation(id);
+    if (id && profileId) {
+      createConversation({
+        developerId: Number(id),
+        businessId: profileId,
+      });
     }
   };
 
