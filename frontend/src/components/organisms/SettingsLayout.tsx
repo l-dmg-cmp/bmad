@@ -10,21 +10,8 @@ const SettingsLayout: React.FC = () => {
     : `/businesses/${profileId}/edit`;
 
   return (
-    <div style={{ display: 'flex' }}>
-      <nav style={{ width: '200px', borderRight: '1px solid #ccc' }}>
-        <h2>Settings</h2>
-        <ul>
-          {profileId && (
-            <li>
-              <NavLink to={editProfilePath}>Profile</NavLink>
-            </li>
-          )}
-          <li>
-            <NavLink to="/settings/notifications">Notifications</NavLink>
-          </li>
-        </ul>
-      </nav>
-      <main style={{ flex: 1, padding: '20px' }}>
+    <div>
+      <main style={{ padding: '20px' }}>
         <Outlet />
       </main>
     </div>
