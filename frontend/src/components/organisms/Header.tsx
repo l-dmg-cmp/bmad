@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Bars3Icon,
   XMarkIcon,
-  BellIcon,
   ChatBubbleLeftRightIcon
 } from '@heroicons/react/24/outline';
 import { Avatar, Button } from '../atoms';
+import NotificationBell from '../atoms/NotificationBell';
+import NotificationDropdown from '../molecules/NotificationDropdown';
 import { useSessionStore } from '../../store/useSessionStore';
+import { useNotifications } from '../../hooks/useNotifications';
 
 export interface HeaderProps {
   notificationCount?: number;
@@ -21,6 +23,10 @@ const Header: React.FC<HeaderProps> = ({
   className,
 }) => {
   const { user, logout, isAdmin, profileId } = useSessionStore();
+  const { notifications, markAsRead } = useNotifications(user?.id || 0);
+  const [isNotificationsOpen, setIsNotificationsOpen] = React.useState(false);
+
+  const unreadCount = notifications.filter((n) => !n.readStatus).length;
 
   const handleLogout = async () => {
     await logout();
@@ -115,20 +121,22 @@ const Header: React.FC<HeaderProps> = ({
             {user ? (
               <>
                 {/* Notifications */}
-                {user && (
-                  <button
-                    onClick={() => handleNavigation('/notifications')}
-                    className="relative p-2 text-navy-mid hover:text-navy transition-colors"
-                    aria-label={`Notifications${notificationCount > 0 ? ` (${notificationCount})` : ''}`}
-                  >
-                    <BellIcon className="h-6 w-6" />
-                    {notificationCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-salmon text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                        {notificationCount > 9 ? '9+' : notificationCount}
-                      </span>
-                    )}
-                  </button>
-                )}
+                <div className="relative">
+                  <NotificationBell
+                    count={unreadCount}
+                    onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                  />
+                  {isNotificationsOpen && (
+                    <NotificationDropdown
+                      notifications={notifications}
+                      onMarkAsRead={markAsRead}
+                      onViewAll={() => {
+                        navigate('/notifications');
+                        setIsNotificationsOpen(false);
+                      }}
+                    />
+                  )}
+                </div>
 
                 {/* Messages */}
                 {user && (

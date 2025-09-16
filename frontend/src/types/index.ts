@@ -21,6 +21,9 @@ export interface Developer {
   roleType: string;
   specialties: string[];
   skills: string[];
+ linkedin?: string;
+ github?: string;
+ twitter?: string;
 }
 
 export interface Business {

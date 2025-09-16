@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { MapPinIcon, BriefcaseIcon, CurrencyDollarIcon, PencilIcon } from '@heroicons/react/24/outline';
+import { FaLinkedin, FaGithub, FaTwitter } from 'react-icons/fa';
 import { Avatar, Badge, Button } from '../atoms';
 import { useSessionStore } from '../../store/useSessionStore';
 import { Developer } from '../../types';
@@ -24,6 +25,9 @@ const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContac
     roleLevel,
     roleType,
     specialties,
+   linkedin,
+   github,
+   twitter,
   } = developer;
 
   return (
@@ -50,6 +54,24 @@ const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContac
           </Button>
         </div>
       </div>
+
+       <div className="flex items-center space-x-4 mt-4">
+           {linkedin && (
+               <a href={linkedin} target="_blank" rel="noopener noreferrer">
+                   <FaLinkedin className="h-6 w-6 text-navy-mid hover:text-navy" />
+               </a>
+           )}
+           {github && (
+               <a href={github} target="_blank" rel="noopener noreferrer">
+                   <FaGithub className="h-6 w-6 text-navy-mid hover:text-navy" />
+               </a>
+           )}
+           {twitter && (
+               <a href={twitter} target="_blank" rel="noopener noreferrer">
+                   <FaTwitter className="h-6 w-6 text-navy-mid hover:text-navy" />
+               </a>
+           )}
+       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="flex items-center">

@@ -25,14 +25,17 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Autowired
     public MessageService(MessageRepository messageRepository,
                          ConversationRepository conversationRepository,
-                         UserRepository userRepository) {
+                         UserRepository userRepository,
+                         NotificationService notificationService) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     public MessageDTO createMessage(CreateMessageDTO createMessageDTO) {
@@ -53,6 +56,14 @@ public class MessageService {
         message.setBody(createMessageDTO.getBody());
 
         Message savedMessage = messageRepository.save(message);
+
+        // Create a notification for the recipient
+        User recipient = conversation.getDeveloper().getUser().getId().equals(sender.getId())
+                ? conversation.getBusiness().getUser()
+                : conversation.getDeveloper().getUser();
+        String notificationMessage = "You have a new message from " + sender.getDisplayName();
+        notificationService.createNotification(recipient, notificationMessage);
+
         return convertToDTO(savedMessage);
     }
 

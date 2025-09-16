@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/apiClient';
 import { Avatar } from '../components/atoms';
@@ -45,6 +45,12 @@ const ConversationsPage: React.FC = () => {
     },
     enabled: !!user,
   });
+
+  useEffect(() => {
+    if (conversations && conversations.length > 0 && !selectedConversationId) {
+      setSelectedConversationId(conversations[0].id);
+    }
+  }, [conversations, selectedConversationId]);
 
   if (error) {
     return <div>Error loading conversations</div>;

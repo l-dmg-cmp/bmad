@@ -41,7 +41,6 @@ const AppRouter: React.FC = () => {
           <Route path="/businesses/:id/edit" element={<ProtectedRoute role="business"><BusinessProfileEditPage /></ProtectedRoute>} />
           <Route path="/conversations" element={<ProtectedRoute><ConversationsPage /></ProtectedRoute>} />
           <Route path="/conversations/:id" element={<ProtectedRoute><ConversationPage /></ProtectedRoute>} />
-          <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><SettingsLayout /></ProtectedRoute>}>
             <Route path="notifications" element={<NotificationSettingsPage />} />
           </Route>

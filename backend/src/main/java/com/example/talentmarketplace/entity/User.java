@@ -134,6 +134,15 @@ public class User {
         return this.email;
     }
 
+    public String getDisplayName() {
+        if (this.userType == UserType.DEVELOPER && this.developer != null) {
+            return this.developer.getName();
+        } else if (this.userType == UserType.BUSINESS && this.business != null) {
+            return this.business.getName();
+        }
+        return this.email;
+    }
+
     public List<String> getRoles() {
         if (this.admin) {
             return Collections.singletonList("ROLE_ADMIN");

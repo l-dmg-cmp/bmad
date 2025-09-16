@@ -16,6 +16,9 @@ const profileSchema = z.object({
   roleType: z.string().min(1, 'Role type is required'),
   specialties: z.array(z.string()).min(1, 'At least one specialty is required'),
   rate: z.string().optional(),
+ linkedin: z.string().url().optional().or(z.literal('')),
+ github: z.string().url().optional().or(z.literal('')),
+ twitter: z.string().url().optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -52,6 +55,9 @@ const DeveloperProfileEditPage: React.FC = () => {
         roleType: developer.roleType || '',
         specialties: developer.specialties || [],
         rate: developer.rate || '',
+       linkedin: developer.linkedin || '',
+       github: developer.github || '',
+       twitter: developer.twitter || '',
       });
     }
   }, [developer, reset]);
@@ -72,6 +78,9 @@ const DeveloperProfileEditPage: React.FC = () => {
           roleType: data.roleType,
           specialties: Array.isArray(data.specialties) ? data.specialties : [],
           rate: data.rate,
+         linkedin: data.linkedin,
+         github: data.github,
+         twitter: data.twitter,
         },
       });
     } catch (error) {
@@ -229,6 +238,30 @@ const DeveloperProfileEditPage: React.FC = () => {
           {...register('rate')}
           error={errors.rate?.message}
         />
+
+       <Input
+         label="LinkedIn"
+         type="text"
+         placeholder="https://linkedin.com/in/your-profile"
+         {...register('linkedin')}
+         error={errors.linkedin?.message}
+       />
+
+       <Input
+         label="GitHub"
+         type="text"
+         placeholder="https://github.com/your-username"
+         {...register('github')}
+         error={errors.github?.message}
+       />
+
+       <Input
+         label="Twitter"
+         type="text"
+         placeholder="https://twitter.com/your-username"
+         {...register('twitter')}
+         error={errors.twitter?.message}
+       />
 
         <div className="flex gap-4 pt-4">
           <Button

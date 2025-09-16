@@ -199,6 +199,16 @@ public class DeveloperService {
             developer.setSearchStatus(updateDeveloperDTO.getSearchStatus());
         }
 
+       if (updateDeveloperDTO.getLinkedin() != null) {
+           developer.setLinkedin(updateDeveloperDTO.getLinkedin());
+       }
+       if (updateDeveloperDTO.getGithub() != null) {
+           developer.setGithub(updateDeveloperDTO.getGithub());
+       }
+       if (updateDeveloperDTO.getTwitter() != null) {
+           developer.setTwitter(updateDeveloperDTO.getTwitter());
+       }
+
         // Handle RoleLevel
         if (updateDeveloperDTO.getRoleLevel() != null) {
             roleLevelRepository.findByName(updateDeveloperDTO.getRoleLevel())
@@ -262,6 +272,9 @@ public class DeveloperService {
         }
         developerDTO.setMissingFields(getMissingFields(developer));
         developerDTO.setRate(developer.getRate());
+       developerDTO.setLinkedin(developer.getLinkedin());
+       developerDTO.setGithub(developer.getGithub());
+       developerDTO.setTwitter(developer.getTwitter());
         return developerDTO;
     }
 

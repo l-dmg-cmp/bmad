@@ -15,6 +15,12 @@ public class DeveloperDTO {
     private String bio;
     private String location;
     private String profilePicture;
+    private String website;
+    private String github;
+    private String twitter;
+    private String linkedin;
+    private String stackOverflow;
+    private String mastodon;
     private SearchStatus searchStatus;
     private String roleLevel;
     private String roleType;

@@ -23,6 +23,9 @@ export interface UpdateDeveloperData {
   roleType?: string;
   specialties?: string[];
   rate?: string;
+ linkedin?: string;
+ github?: string;
+ twitter?: string;
 }
 
 export interface SearchFilters {
@@ -123,6 +126,9 @@ export const useUpdateDeveloper = () => {
         roleType: data.roleType,
         specialties: data.specialties,
         rate: data.rate,
+       linkedin: data.linkedin,
+       github: data.github,
+       twitter: data.twitter,
       }),
     onSuccess: (response, { id }) => {
       const updatedDeveloper = response.data;

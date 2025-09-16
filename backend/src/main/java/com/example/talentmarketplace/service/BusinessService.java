@@ -60,7 +60,14 @@ public class BusinessService {
     public void createBusinessProfile(User user, RegisterRequest request) {
         Business business = new Business();
         business.setUser(user);
-        business.setName(request.getCompanyName());
+        
+        // Use company name if provided, otherwise use user's email as default
+        String businessName = request.getCompanyName();
+        if (businessName == null || businessName.trim().isEmpty()) {
+            businessName = user.getEmail() + " Business";
+        }
+        business.setName(businessName);
+        
         businessRepository.save(business);
     }
 

@@ -2,6 +2,7 @@ package com.example.talentmarketplace.service;
 
 import com.example.talentmarketplace.dto.NotificationDTO;
 import com.example.talentmarketplace.entity.Notification;
+import com.example.talentmarketplace.entity.User;
 import com.example.talentmarketplace.exception.ResourceNotFoundException;
 import com.example.talentmarketplace.repository.NotificationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,15 @@ public class NotificationService {
         return notificationRepository.findByUserId(userId).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void createNotification(User user, String message) {
+        Notification notification = new Notification();
+        notification.setUser(user);
+        notification.setMessage(message);
+        notification.setReadStatus(false);
+        notificationRepository.save(notification);
     }
 
     @Transactional

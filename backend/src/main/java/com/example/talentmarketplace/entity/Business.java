@@ -29,6 +29,8 @@ public class Business {
     @Column(columnDefinition = "TEXT")
     private String bio;
 
+   private String companyWebsite;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
@@ -85,6 +87,14 @@ public class Business {
     public void setBio(String bio) {
         this.bio = bio;
     }
+
+   public String getCompanyWebsite() {
+       return companyWebsite;
+   }
+
+   public void setCompanyWebsite(String companyWebsite) {
+       this.companyWebsite = companyWebsite;
+   }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

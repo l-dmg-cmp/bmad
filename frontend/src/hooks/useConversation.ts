@@ -10,10 +10,9 @@ export const useCreateConversation = () => {
   return useMutation({
     mutationFn: (data: { developerId: number; businessId: number }) =>
       apiClient.post<Conversation>('/api/conversations', data),
-    onSuccess: (response) => {
-      const newConversation = response.data;
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
-      navigate(`/conversations/${newConversation.id}`);
+      navigate('/conversations');
     },
     onError: (error) => {
       console.error('Failed to create conversation:', error);

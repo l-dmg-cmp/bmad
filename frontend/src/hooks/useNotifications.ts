@@ -24,7 +24,7 @@ export const useNotifications = (userId: number) => {
     try {
       await notificationService.markNotificationAsRead(notificationId);
       setNotifications((prev) =>
-        prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n))
+        prev.map((n) => (n.id === notificationId ? { ...n, readStatus: true } : n))
       );
     } catch (err) {
       setError('Failed to mark notification as read.');

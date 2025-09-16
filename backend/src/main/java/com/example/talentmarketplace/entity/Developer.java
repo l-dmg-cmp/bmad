@@ -32,6 +32,18 @@ public class Developer {
 
     private String profilePicture;
 
+    private String website;
+
+    private String github;
+
+    private String twitter;
+
+    private String linkedin;
+
+    private String stackOverflow;
+
+    private String mastodon;
+
     @Enumerated(EnumType.STRING)
     private SearchStatus searchStatus;
 
@@ -115,6 +127,54 @@ public class Developer {
 
     public void setProfilePicture(String profilePicture) {
         this.profilePicture = profilePicture;
+    }
+
+    public String getWebsite() {
+        return website;
+    }
+
+    public void setWebsite(String website) {
+        this.website = website;
+    }
+
+    public String getGithub() {
+        return github;
+    }
+
+    public void setGithub(String github) {
+        this.github = github;
+    }
+
+    public String getTwitter() {
+        return twitter;
+    }
+
+    public void setTwitter(String twitter) {
+        this.twitter = twitter;
+    }
+
+    public String getLinkedin() {
+        return linkedin;
+    }
+
+    public void setLinkedin(String linkedin) {
+        this.linkedin = linkedin;
+    }
+
+    public String getStackOverflow() {
+        return stackOverflow;
+    }
+
+    public void setStackOverflow(String stackOverflow) {
+        this.stackOverflow = stackOverflow;
+    }
+
+    public String getMastodon() {
+        return mastodon;
+    }
+
+    public void setMastodon(String mastodon) {
+        this.mastodon = mastodon;
     }
 
     public SearchStatus getSearchStatus() {

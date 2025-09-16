@@ -18,4 +18,7 @@ public class UpdateDeveloperDTO {
     private String roleLevel;
     private String roleType;
     private String rate;
+   private String linkedin;
+   private String github;
+   private String twitter;
 }
