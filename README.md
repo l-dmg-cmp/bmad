@@ -32,7 +32,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-The backend will be available at `http://localhost:8080`.
+The backend will be available at `http://localhost:8083`.
 
 ### 3. Frontend
 
@@ -44,4 +44,4 @@ npm install
 npm start
 ```
 
-The frontend will be available at `http://localhost:3000`.
+The frontend will be available at `http://localhost:5173`.

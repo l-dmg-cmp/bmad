@@ -18,7 +18,10 @@ export const developerService = {
   getDevelopers: () => {
     return apiClient.get<Developer[]>('/api/developers');
   },
-  searchDevelopers: (params: URLSearchParams) => {
+  searchDevelopers: (params: URLSearchParams, searchStatus?: string) => {
+   if (searchStatus) {
+     params.set('searchStatus', searchStatus);
+   }
     return apiClient.get<Developer[]>(`/api/developers/search?${params.toString()}`);
   },
   getDeveloperById: async (id: number) => {

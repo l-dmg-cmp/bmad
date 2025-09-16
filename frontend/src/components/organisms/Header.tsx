@@ -164,7 +164,7 @@ const Header: React.FC<HeaderProps> = ({
                   >
                     <Avatar
                       src={user.avatarUrl || ''}
-                      alt={user.name || ''}
+                      alt={user.role || ''}
                       size="sm"
                     />
                   </button>
@@ -173,7 +173,7 @@ const Header: React.FC<HeaderProps> = ({
                     <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-navy-lightest z-50">
                       <div className="py-2">
                         <div className="px-4 py-2 border-b border-navy-lightest">
-                          <p className="text-sm font-medium text-navy">{user.name}</p>
+                          <p className="text-sm font-medium text-navy">{user.role}</p>
                           <p className="text-xs text-navy-mid">{user.email}</p>
                         </div>
                         

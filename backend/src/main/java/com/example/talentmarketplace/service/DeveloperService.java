@@ -55,17 +55,19 @@ public class DeveloperService {
             List<String> roleTypes,
             List<String> specialties,
             String location,
-            Pageable pageable
+            Pageable pageable,
+           String searchStatus
     ) {
         org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(DeveloperService.class);
-        logger.info("Searching developers with criteria: query={}, roleLevels={}, roleTypes={}, specialties={}, location={}, pageable={}",
-                query, roleLevels, roleTypes, specialties, location, pageable);
+        logger.info("Searching developers with criteria: query={}, roleLevels={}, roleTypes={}, specialties={}, location={}, searchStatus={}, pageable={}",
+                query, roleLevels, roleTypes, specialties, location, searchStatus, pageable);
         Specification<Developer> spec = DeveloperSpecification.getDevelopersByCriteria(
                 query,
                 roleLevels,
                 roleTypes,
                 specialties,
-                location
+                location,
+               searchStatus
         );
         return developerRepository.findAll(spec, pageable)
                 .map(this::convertToDTO);

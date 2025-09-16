@@ -26,6 +26,7 @@ export interface UpdateDeveloperData {
  linkedin?: string;
  github?: string;
  twitter?: string;
+ searchStatus?: 'ACTIVELY_LOOKING' | 'OPEN' | 'NOT_INTERESTED' | 'INVISIBLE';
 }
 
 export interface SearchFilters {
@@ -34,6 +35,7 @@ export interface SearchFilters {
   specialties?: string[];
   location?: string;
   query: string;
+ searchStatus?: 'ACTIVELY_LOOKING' | 'OPEN' | 'NOT_INTERESTED' | 'INVISIBLE';
 }
 
 // Query keys
@@ -70,7 +72,7 @@ export const useSearchDevelopers = (filters: SearchFilters) => {
         }
       });
       params.set('page', String(pageParam - 1));
-      const response = await developerService.searchDevelopers(params);
+      const response = await developerService.searchDevelopers(params, filters.searchStatus);
       return response.data;
     },
     getNextPageParam: (lastPage: any, allPages) => {
@@ -129,6 +131,7 @@ export const useUpdateDeveloper = () => {
        linkedin: data.linkedin,
        github: data.github,
        twitter: data.twitter,
+       searchStatus: data.searchStatus,
       }),
     onSuccess: (response, { id }) => {
       const updatedDeveloper = response.data;

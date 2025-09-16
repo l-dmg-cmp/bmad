@@ -19,6 +19,7 @@ const profileSchema = z.object({
  linkedin: z.string().url().optional().or(z.literal('')),
  github: z.string().url().optional().or(z.literal('')),
  twitter: z.string().url().optional().or(z.literal('')),
+ searchStatus: z.enum(['ACTIVELY_LOOKING', 'OPEN', 'NOT_INTERESTED', 'INVISIBLE']),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -58,6 +59,7 @@ const DeveloperProfileEditPage: React.FC = () => {
        linkedin: developer.linkedin || '',
        github: developer.github || '',
        twitter: developer.twitter || '',
+       searchStatus: developer.searchStatus || 'NOT_INTERESTED',
       });
     }
   }, [developer, reset]);
@@ -81,6 +83,7 @@ const DeveloperProfileEditPage: React.FC = () => {
          linkedin: data.linkedin,
          github: data.github,
          twitter: data.twitter,
+         searchStatus: data.searchStatus,
         },
       });
     } catch (error) {
@@ -238,6 +241,24 @@ const DeveloperProfileEditPage: React.FC = () => {
           {...register('rate')}
           error={errors.rate?.message}
         />
+
+       <div>
+         <label htmlFor="searchStatus" className="block text-sm font-medium text-navy mb-2">
+           Search Status
+         </label>
+         <select
+           id="searchStatus"
+           {...register('searchStatus')}
+           className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+         >
+           <option value="ACTIVELY_LOOKING">Actively Looking</option>
+           <option value="OPEN">Open to Opportunities</option>
+           <option value="NOT_INTERESTED">Not Interested</option>
+         </select>
+         {errors.searchStatus && (
+           <p className="mt-1 text-sm text-red-600">{errors.searchStatus.message}</p>
+         )}
+       </div>
 
        <Input
          label="LinkedIn"

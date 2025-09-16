@@ -1,7 +1,6 @@
 // Main type definitions - single source of truth
 export interface User {
   id: number;
-  name: string;
   email: string;
   avatarUrl?: string;
   role: 'developer' | 'business' | 'admin';

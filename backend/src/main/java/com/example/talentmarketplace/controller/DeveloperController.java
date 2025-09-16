@@ -32,10 +32,11 @@ public class DeveloperController {
             @RequestParam(required = false) List<String> roleTypes,
             @RequestParam(required = false) List<String> specialties,
             @RequestParam(required = false) String location,
+           @RequestParam(required = false) String searchStatus,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size
     ) {
-        return developerService.searchDevelopers(query, roleLevels, roleTypes, specialties, location, PageRequest.of(page, size));
+        return developerService.searchDevelopers(query, roleLevels, roleTypes, specialties, location, PageRequest.of(page, size), searchStatus);
     }
 
     @GetMapping("/{id}")

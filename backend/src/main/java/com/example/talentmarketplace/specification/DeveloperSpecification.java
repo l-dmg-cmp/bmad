@@ -18,7 +18,8 @@ public class DeveloperSpecification {
             List<String> roleLevels,
             List<String> roleTypes,
             List<String> specialties,
-            String location
+            String location,
+           String searchStatus
     ) {
         return (root, criteriaQuery, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -62,6 +63,11 @@ public class DeveloperSpecification {
             if (location != null && !location.isEmpty()) {
                 predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("location")), "%" + location.toLowerCase() + "%"));
             }
+
+           // Filter by Search Status
+           if (searchStatus != null && !searchStatus.isEmpty()) {
+               predicates.add(criteriaBuilder.equal(root.get("searchStatus"), com.example.talentmarketplace.entity.SearchStatus.valueOf(searchStatus.toUpperCase())));
+           }
 
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
