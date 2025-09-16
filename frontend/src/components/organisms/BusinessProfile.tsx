@@ -42,9 +42,6 @@ const BusinessProfile: React.FC<BusinessProfileProps> = ({ business, onContact }
       </div>
 
       <div className="mt-8">
-        <Button onClick={() => onContact && onContact(id)} variant="primary" size="lg">
-          Contact {name}
-        </Button>
       </div>
     </div>
   );

@@ -97,11 +97,7 @@ const DeveloperProfile: React.FC<DeveloperProfileProps> = ({ developer, onContac
         </div>
       </div>
 
-      <div className="mt-8">
-        <Button onClick={() => onContact && onContact(id)} variant="primary" size="lg">
-          Contact {name}
-        </Button>
-      </div>
+
     </div>
   );
 };
