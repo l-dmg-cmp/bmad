@@ -94,6 +94,9 @@ public class BusinessService {
         if (updateBusinessDTO.getInvisible() != null) {
             business.setInvisible(updateBusinessDTO.getInvisible());
         }
+       if (updateBusinessDTO.getCompanyWebsite() != null) {
+           business.setCompanyWebsite(updateBusinessDTO.getCompanyWebsite());
+       }
 
         Business updatedBusiness = businessRepository.save(business);
         return convertToDTO(updatedBusiness);
@@ -120,6 +123,7 @@ public class BusinessService {
         businessDTO.setProfilePicture(business.getProfilePicture());
         businessDTO.setNotifications(business.isNotifications());
         businessDTO.setInvisible(business.isInvisible());
+       businessDTO.setCompanyWebsite(business.getCompanyWebsite());
         return businessDTO;
     }
 }

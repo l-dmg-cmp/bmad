@@ -13,4 +13,5 @@ public class BusinessDTO {
     private String profilePicture;
     private boolean notifications;
     private boolean invisible;
+   private String companyWebsite;
 }

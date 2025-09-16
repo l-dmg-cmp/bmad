@@ -32,6 +32,7 @@ export interface Business {
   bio: string;
   location: string;
   profilePicture: string;
+ companyWebsite?: string;
 }
 
 export interface Conversation {

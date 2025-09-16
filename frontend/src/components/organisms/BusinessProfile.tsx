@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPinIcon } from '@heroicons/react/24/outline';
+import { MapPinIcon, LinkIcon } from '@heroicons/react/24/outline';
 import { Avatar, Button } from '../atoms';
 import { Business } from '../../types';
 
@@ -11,7 +11,7 @@ export interface BusinessProfileProps {
 
 const BusinessProfile: React.FC<BusinessProfileProps> = ({ business, onContact }) => {
   const navigate = useNavigate();
-  const { id, name, bio, location, profilePicture } = business;
+  const { id, name, bio, location, profilePicture, companyWebsite } = business;
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-8">
@@ -31,6 +31,14 @@ const BusinessProfile: React.FC<BusinessProfileProps> = ({ business, onContact }
       <div className="flex items-center mb-6">
         <MapPinIcon className="h-6 w-6 mr-2 text-navy-mid" />
         <span>{location}</span>
+       {companyWebsite && (
+           <div className="flex items-center">
+               <LinkIcon className="h-6 w-6 mr-2 text-navy-mid" />
+               <a href={companyWebsite} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                   {companyWebsite}
+               </a>
+           </div>
+       )}
       </div>
 
       <div className="mt-8">

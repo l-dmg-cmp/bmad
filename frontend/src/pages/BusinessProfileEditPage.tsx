@@ -10,6 +10,7 @@ const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   bio: z.string().min(10, 'Bio must be at least 10 characters'),
   location: z.string().min(2, 'Location must be at least 2 characters'),
+ companyWebsite: z.string().url().optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -36,6 +37,7 @@ const BusinessProfileEditPage: React.FC = () => {
         name: business.name || '',
         bio: business.bio || '',
         location: business.location || '',
+       companyWebsite: business.companyWebsite || '',
       });
     }
   }, [business, reset]);
@@ -105,6 +107,13 @@ const BusinessProfileEditPage: React.FC = () => {
           {...register('location')}
           error={errors.location?.message}
         />
+       <Input
+         label="Company Website"
+         type="text"
+         placeholder="https://your-company.com"
+         {...register('companyWebsite')}
+         error={errors.companyWebsite?.message}
+       />
         <div className="flex gap-4 pt-4">
           <Button
             type="submit"
